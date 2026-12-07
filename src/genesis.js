@@ -44,14 +44,14 @@ export class Genesis {
       {title:'A little company',text:`Grow two moons from debris · ${this.moons.length} / 2`,action:'moon',label:this.formation?'Accreting material…':'Grow a moon',progress:this.moons.length/2},
       {title:'Rings & wandering rocks',text:'Shape a planetary ring and an asteroid belt.',action:this.planets.some(p=>p.ringMass)?'belt':'ring',label:this.planets.some(p=>p.ringMass)?'Form asteroid belt':'Shape a planetary ring',progress:(Number(!!this.belt.length)+Number(this.planets.some(p=>p.ringMass)))/2},
       {title:'A world comes alive',text:this.comets.length?'Ice comet inbound. Watch it deliver water.':this.planets.some(p=>p.waterMass/p.mass>=.25)?'Oceans are settling. A biosphere needs a few seconds.':'Send an ice comet to a world in the green zone.',action:'comet',label:this.comets.length?'Comet travelling…':'Send an ice comet',progress:this.planets.some(p=>p.waterMass/p.mass>=.25)?.6:0},
-      {title:this.completed?'Your living universe':'Solar harmony',text:this.completed?'Your system is saved. Keep exploring, or create another star.':`Balance planets and moons · ${this.harmony.toFixed(1)} / 5s`,action:'stabilize',label:'Stabilize the system',progress:this.completed?1:this.harmony/5}
+      {title:this.completed?'Your living universe':'Solar harmony',text:this.completed?'Your system is saved. Keep exploring, or create another star.':this.fields.length?'Release your artificial fields, then prove five seconds of natural balance.':this.stability<85?'Orbits are drifting. Adjust speed in Inspect, or use Stabilize.':`Natural balance · ${this.harmony.toFixed(1)} / 5s · no artificial fields`,action:'release',label:'Release & prove',progress:this.completed?1:this.harmony/5}
     ][this.phase];
   }
   chooseStar(type){if(this.core.mass||!STAR_TYPES[type])return false;this.starType=type;return true;}
   gather(){if(this.mature)return false;this.fields=[{id:'gather',x:500,y:320,mu:MU*2.4,type:'attract',strength:100}];this.status='running';return true;}
   setForce(x,y,type='attract'){
     if(!finite(x,y)||!['attract','repel','vortex','paint'].includes(type))return false;
-    x=clamp(x,30,970);y=clamp(y,30,610);
+    x=clamp(x,30,970);y=clamp(y,30,610);if(!this.completed)this.harmony=0;
     if(type==='paint'){
       if(this.fields.filter(f=>f.type==='paint').length>=16)this.fields.splice(this.fields.findIndex(f=>f.type==='paint'),1);
       this.fields.push({id:'paint-'+this.nextId++,x,y,mu:MU*.08,type,ttl:8,strength:8});
@@ -75,8 +75,18 @@ export class Genesis {
     const a=Math.atan2(p.y-320,p.x-500),v=circular(this.core.mu,r),old=this.climate(p);
     p.radius=r;p.x=500+Math.cos(a)*r;p.y=320+Math.sin(a)*r;p.vx=-Math.sin(a)*v;p.vy=Math.cos(a)*v;p.trail=[];
     for(const m of this.moons.filter(m=>m.parentId===id)){m.x=p.x+m.local.x;m.y=p.y+m.local.y;}
-    p.surface=this.classify(p);this.harmony=0;if(old!==zone)this.discover('architect');this.recordDiscoveries();return true;
+    p.surface=this.classify(p);if(!this.completed)this.harmony=0;if(old!==zone)this.discover('architect');this.recordDiscoveries();return true;
   }
+  orbitalSpeed(p){const r=Math.hypot(p.x-500,p.y-320);return r>0?Math.round(Math.hypot(p.vx,p.vy)/circular(this.core.mu,r)*100):0;}
+  tunePlanet(id,delta){
+    const p=this.planets.find(p=>p.id===id);
+    if(!p||![-10,10].includes(delta)||this.formation||this.comets.length)return false;
+    const dx=p.x-500,dy=p.y-320,r=Math.hypot(dx,dy);if(r<1)return false;
+    const v=circular(this.core.mu,r),tx=-dy/r,ty=dx/r,current=p.vx*tx+p.vy*ty;
+    const direction=current<0?-1:1,target=direction*clamp(Math.abs(current)+delta*v/100,v*.3,v*1.7),change=target-current;
+    p.vx+=tx*change;p.vy+=ty*change;p.trail=[];if(!this.completed)this.harmony=0;return true;
+  }
+  release(){if(!this.mature)return false;this.fields=[];if(!this.completed)this.harmony=0;this.status='running';return true;}
   beginPlanet(zone='recommended'){
     if(zone!=='recommended'&&!this.orbitRadius(zone))return false;
     if(!this.mature||this.formation||this.planets.length>=4||!this.takeMass(60))return false;
@@ -108,7 +118,7 @@ export class Genesis {
     this.comets.push({...particle(p.x+nx*55,p.y+ny*55,p.vx-nx*70,p.vy-ny*70,20),targetId:p.id,ice:true});this.status='running';return true;
   }
   stabilize(){
-    if(!this.mature)return false;this.fields=[];
+    if(!this.mature)return false;this.fields=[];if(!this.completed)this.harmony=0;
     for(const p of this.planets){const a=Math.atan2(p.y-320,p.x-500),v=circular(this.core.mu,p.radius);p.x=500+Math.cos(a)*p.radius;p.y=320+Math.sin(a)*p.radius;p.vx=-Math.sin(a)*v;p.vy=Math.cos(a)*v;}
     for(const m of this.moons){const p=this.planets.find(p=>p.id===m.parentId),a=Math.atan2(m.local.y,m.local.x),v=circular(p.mu,m.radius);m.local.x=Math.cos(a)*m.radius;m.local.y=Math.sin(a)*m.radius;m.local.vx=-Math.sin(a)*v;m.local.vy=Math.cos(a)*v;}
     this.status='running';return true;
@@ -154,7 +164,7 @@ export class Genesis {
     }
     this.comets=this.comets.filter(p=>p.mass>0);
     for(const p of this.planets){const wet=p.waterMass/p.mass>=.25;if(wet&&this.temperate(p)&&this.isBalanced(p))p.lifeAge+=dt;p.surface=this.classify(p);}
-    if(this.phase===5&&this.stability>=85){this.harmony+=dt;if(this.harmony>=5&&!this.completed){this.completed=true;this.event='complete';this.recordDiscoveries();}}else if(!this.completed)this.harmony=0;
+    if(this.phase===5&&this.stability>=85&&!this.fields.length){this.harmony+=dt;if(this.harmony>=5&&!this.completed){this.completed=true;this.event='complete';this.recordDiscoveries();}}else if(!this.completed)this.harmony=0;
     this.trailClock+=dt;if(this.trailClock>=1/25){this.trailClock=0;this.recordDiscoveries();for(const p of [...this.planets,...this.comets]){p.trail.push([p.x,p.y]);if(p.trail.length>80)p.trail.shift();}}
   }
   moveMoon(m,dt){const p=this.planets.find(p=>p.id===m.parentId);integrate(m.local,[{x:0,y:0,mu:p.mu}],dt);m.x=p.x+m.local.x;m.y=p.y+m.local.y;}
@@ -175,7 +185,7 @@ export class Genesis {
       if(g.moons.some(m=>!g.planets.some(p=>p.id===m.parentId)))return null;
       if(g.comets.some(c=>!g.planets.some(p=>p.id===c.targetId)))return null;
       if(g.completed&&(!g.mature||g.planets.length!==4||g.moons.length!==2||!g.belt.length||!g.planets.some(p=>p.ringMass)||!g.planets.some(p=>p.lifeAge>=5)||g.harmony<5))return null;
-      g.status='paused';g.fields=[];g.recordDiscoveries();return g;
+      g.status='paused';g.fields=[];if(!g.completed)g.harmony=0;g.recordDiscoveries();return g;
     }catch{return null;}
   }
 }
