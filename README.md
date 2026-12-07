@@ -1,5 +1,7 @@
 # ORBIT — A Living Universe
 
+**[Play ORBIT in your browser](https://user-shiam.github.io/ORBIT/)**
+
 A mobile-friendly browser game about learning gravity and creating a solar system.
 
 ## Run
@@ -30,3 +32,5 @@ The first three lessons are untimed. The main action button guides your next ste
 Progress and up to eight systems save locally in your browser. **Continue journey** resumes your current chapter. **Chapter map** lets you revisit earlier lessons; **Playground** offers freeform practice.
 
 This is a simplified gravity game. No accounts, ads, purchases, or analytics are included. Browser storage must remain available to keep saves between sessions.
+
+The public version is published from `main`. Ongoing development takes place on `develop`.
