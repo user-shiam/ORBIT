@@ -75,7 +75,7 @@ export class Genesis {
     const a=Math.atan2(p.y-320,p.x-500),v=circular(this.core.mu,r),old=this.climate(p);
     p.radius=r;p.x=500+Math.cos(a)*r;p.y=320+Math.sin(a)*r;p.vx=-Math.sin(a)*v;p.vy=Math.cos(a)*v;p.trail=[];
     for(const m of this.moons.filter(m=>m.parentId===id)){m.x=p.x+m.local.x;m.y=p.y+m.local.y;}
-    p.surface=this.classify(p);this.harmony=0;if(old!==zone)this.discover('architect');this.recordDiscoveries();return true;
+    p.surface=this.classify(p);if(!this.completed)this.harmony=0;if(old!==zone)this.discover('architect');this.recordDiscoveries();return true;
   }
   beginPlanet(zone='recommended'){
     if(zone!=='recommended'&&!this.orbitRadius(zone))return false;
