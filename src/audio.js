@@ -1,0 +1,14 @@
+export class Sound {
+  constructor(enabled=false){this.enabled=enabled;this.context=null;this.last=0;}
+  async unlock(){
+    if(!this.enabled)return;
+    try {if(!this.context)this.context=new AudioContext();if(this.context.state==='suspended')await this.context.resume();}catch {this.enabled=false;}
+  }
+  tone(kind='tap') {
+    if(!this.enabled||!this.context||this.context.state!=='running')return;
+    const now=this.context.currentTime;
+    if(kind==='collect'&&now-this.last<.15)return;this.last=now;
+    const notes=kind==='win'?[261.63,329.63,392,523.25]:[kind==='lost'?98:kind==='collect'?659.25:kind==='orbit'?220:440];
+    notes.forEach((f,i)=>{const o=this.context.createOscillator(),g=this.context.createGain();const t=now+i*.14;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);o.connect(g);g.connect(this.context.destination);o.start(t);o.stop(t+1.4);});
+  }
+}

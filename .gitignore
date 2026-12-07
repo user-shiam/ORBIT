@@ -1,0 +1,21 @@
+.browser-profile/
+node_modules/
+*.log
+evidence/*
+!evidence/.gitkeep
+.env
+.env.*
+!.env.example
+tmp/
+
+# Local development material
+tests/
+evidence/
+PROJECT.md
+QA.md
+ONBOARDING_RESEARCH.md
+AGENTS.md
+plan.md
+.codex/
+.agents/
+*.pdf

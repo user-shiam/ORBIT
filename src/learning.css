@@ -1,0 +1,41 @@
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.arena.has-lesson>#universe,.arena.has-lesson>#overlay{inset:76px 0 0;height:calc(100% - 76px)}
+.arena.has-lesson .arena-caption,.arena.has-lesson .arena-bottom{display:none}
+.has-lesson .touch-coach{display:flex;position:absolute;top:10px;left:12px;right:12px;min-height:56px;flex-direction:column;justify-content:center;gap:6px;pointer-events:none;text-align:center;line-height:1.35}
+#lesson-title{font-size:8px;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
+#lesson-coach{font-size:12px;font-weight:400;color:#d0e6dc;min-height:16px}
+#lesson-steps{display:flex;align-items:center;justify-content:center;gap:10px;font-size:8px;color:#90aaa6}
+#lesson-steps span{white-space:nowrap}#lesson-steps .current{color:var(--gold)}#lesson-steps .done{color:var(--cyan)}
+.lesson-list{padding-left:22px;font-size:13px;line-height:2;color:#b9d1c6;margin:20px 0 26px}
+.strength-step{width:44px;min-width:44px;height:44px;border:1px solid #5b867a;border-radius:8px;font-size:24px;color:var(--cyan);background:#a6e2d210;line-height:1}
+.strength-step:not(:disabled):hover{background:#a6e2d225}.strength-step:disabled{opacity:.35}
+.strength-label:has(.strength-step){height:44px;gap:0;justify-content:space-between;align-items:center;margin-top:3px}
+.strength-label:has(.strength-step) #strength-value{font-size:12px;letter-spacing:0;min-width:29px;text-align:center}
+.strength-goal{display:block;color:#a6c8b3;font-size:8px;line-height:1.5;margin-top:3px;letter-spacing:.7px}
+.in-range .strength-goal,.in-range #strength-value{color:#c6f5a1}
+.inspector.in-range{background:linear-gradient(90deg,transparent,#9ece8e0a,transparent)}
+.dock.first-lesson{display:flex;gap:16px;justify-content:space-between}.dock.first-lesson .tools{flex:1;min-width:0}.dock.first-lesson .tool-buttons{width:100%}.dock.first-lesson .tool{width:100%}.dock.first-lesson .transport{flex-shrink:0}
+.side-note:has([data-action="place-target"]){display:flex;justify-content:space-between;align-items:center;gap:8px}
+.side-note [data-action="lesson"]{min-height:44px;max-width:none;white-space:nowrap;padding:6px 2px;font-size:11px}
+.side-note [data-action="place-target"]{min-height:44px;font-size:12px;margin:0;flex:1;max-width:230px}
+.game-footer .toggle{min-height:44px}
+@media (orientation:portrait),(min-width:901px){
+  .side-note>.eyebrow,.side-note>p:not(.eyebrow),.side-note .legend,.side-note .note-bottom{display:none}
+  .has-lesson .touch-coach{left:10px;right:10px}
+  .dock{gap:10px 16px}.slider-row{height:27px}.inspector-tip{display:none}
+  .transport-actions>.icon-button{width:36px;min-width:36px;min-height:44px}
+  .genesis-guide{max-width:230px}
+  .game-footer{min-height:44px}
+}
+@media(max-width:350px) and (orientation:portrait){
+  #lesson-coach{font-size:11px}#lesson-title{font-size:7px}#lesson-steps{font-size:7px;gap:7px}
+  .side-note [data-action="place-target"]{font-size:11px}.side-note [data-action="lesson"]{font-size:10px}
+  .strength-goal{font-size:7px;letter-spacing:.3px}
+  .dock{gap:8px 10px}.transport-actions>.icon-button{width:30px;min-width:30px}
+}
+@media (orientation:landscape) and (max-width:900px){
+  .side-note:has([data-action="place-target"]){flex-direction:column;align-items:stretch;justify-content:flex-start}
+  .side-note [data-action="place-target"]{flex:none;padding:8px}.side-note [data-action="lesson"]{justify-content:center;white-space:normal}
+}
+.chapter-act{margin:30px 0 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--gold);font-size:9px;letter-spacing:1px;line-height:1.6}.chapter-act small{max-width:48%;font-size:9px;letter-spacing:0;color:var(--muted);text-align:right}.level-card.current-chapter{border-color:#a6e2d299;box-shadow:0 0 24px #a6e2d209}.creation-chapters .core{background:var(--gold);box-shadow:0 0 24px #e4c18544}
