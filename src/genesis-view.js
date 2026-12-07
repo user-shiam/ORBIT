@@ -56,7 +56,7 @@ export class GenesisView{
     if(action.startsWith('star-')){g.chooseStar(action.slice(5));}
     else if(action==='primary'){
       const a=g.objective.action;let ok=false;
-      if(a==='gather')ok=g.gather();if(a==='planet'){ok=g.beginPlanet(this.blueprint);if(ok)this.blueprint='recommended';}if(a==='moon')ok=g.beginMoon();if(a==='ring')ok=g.addRing();if(a==='belt')ok=g.addBelt();if(a==='comet')ok=g.sendComet();if(a==='stabilize')ok=g.stabilize();
+      if(a==='gather')ok=g.gather();if(a==='planet'){ok=g.beginPlanet(this.blueprint);if(ok)this.blueprint='recommended';}if(a==='moon')ok=g.beginMoon();if(a==='ring')ok=g.addRing();if(a==='belt')ok=g.addBelt();if(a==='comet')ok=g.sendComet();if(a==='release')ok=g.release();
       if(!ok)this.toast(g.formation?'Let this body finish accreting first.':g.comets.length?'The ice comet is on its way.':'The current task is already in progress.');
       this.tool='inspect';
     }
@@ -70,6 +70,10 @@ export class GenesisView{
     else if(action.startsWith('orbit-')){
       if(g.movePlanet(this.selected,action.slice(6))){library.save(g);this.inspect();this.toast('Orbit changed. Resume to watch the new climate.');}else this.toast('Wait for accretion or the comet to finish first.');return;
     }
+    else if(action==='speed-up'||action==='speed-down'){
+      if(g.tunePlanet(this.selected,action==='speed-up'?10:-10)){library.save(g);this.inspect();}else this.toast('Wait for accretion or the comet to finish first.');return;
+    }
+    else if(action==='release'){g.release();this.tool='inspect';this.closeModal();this.toast('Fields released. Natural gravity takes over.');}
     else if(action==='body-moon'||action==='body-ring'){
       const ok=action==='body-moon'?g.beginMoon(this.selected):g.addRing(this.selected);
       if(ok){this.closeModal();library.save(g);}else this.toast('Not enough material, or this body is already forming.');
@@ -99,6 +103,7 @@ export class GenesisView{
     this.pause();const b=this.body(),g=this.model,star=b.id==='star';
     this.modal(`<p class="eyebrow">CELESTIAL INSPECTOR</p><h2>${esc(b.name)}</h2><div class="body-facts"><span>Type <b>${star?esc(g.stage):esc(b.bodyType==='moon'?'Moon':b.surface)}</b></span><span>Mass <b>${b.mass.toFixed(0)} units</b></span>${!star&&b.bodyType!=='moon'?`<span>Water <b>${Math.round(b.waterMass/b.mass*100)}%</b></span><span>Environment <b>${g.temperate(b)?'Temperate':Math.hypot(b.x-500,b.y-320)<g.spec.zone[0]?'Hot':'Cold'}</b></span>`:''}</div><label class="rename-label" for="body-name">Name</label><input id="body-name" class="body-name" maxlength="28"/><div class="modal-actions">${ub('rename','Save name','primary')}${ub('focus','Focus on body','quiet')}</div>`);this.$('#body-name').value=b.name;
     const d=this.$('#modal');
+    if(b.bodyType==='planet')d.querySelector('.body-facts').insertAdjacentHTML('beforebegin',`<section class="world-options"><p class="eyebrow">SHAPE · RELEASE · OBSERVE</p><p>Change sideways speed, then release your fields and watch the orbit. These controls change velocity, not position. Stabilize can help you recover.</p><div class="orbit-tuning">${ub('speed-down','−10%','speed-adjust')}<strong id="orbital-speed">${g.orbitalSpeed(b)}%<small>of circular speed here</small></strong>${ub('speed-up','+10%','speed-adjust')}</div>${ub('release','Release & observe','release-observe')}</section>`);
     if(b.bodyType==='planet')d.insertAdjacentHTML('beforeend',`<section class="world-options"><p class="eyebrow">CHANGE THIS WORLD</p><p>Move its orbit to change the climate. Moons come along. Your material is kept.</p><div class="orbit-options">${['hot','temperate','cold'].map(z=>ub('orbit-'+z,z==='hot'?'Sunward':z==='temperate'?'Green zone':'Outer frost',g.climate(b)===z?'chosen':'')).join('')}</div>${g.formation||g.comets.length?'<p>Orbit changes wait until accretion and comet delivery finish.</p>':''}<div class="world-extras">${g.moons.length<2&&!g.formation&&g.material>=20?ub('body-moon','Grow a moon · 20 mass'):''}${!b.ringMass&&g.material>=20?ub('body-ring','Shape a ring · 20 mass'):''}</div></section>`);
     if(g.planets.length)d.insertAdjacentHTML('beforeend',`<section class="world-options"><p class="eyebrow">MEET YOUR WORLDS</p><div class="world-list">${g.planets.map(p=>ub('visit-'+p.id,`${esc(p.name)}<small>${esc(p.surface)} · ${g.climate(p)} · ${g.moons.filter(m=>m.parentId===p.id).length} moons</small>`)).join('')}</div></section>`);
   }
