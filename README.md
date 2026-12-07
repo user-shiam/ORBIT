@@ -4,6 +4,16 @@
 
 A mobile-friendly browser game about learning gravity and creating a solar system.
 
+## Play on your phone
+
+Open **[Play ORBIT in your browser](https://user-shiam.github.io/ORBIT/)** directly on your touch phone. No installation, account, or computer is needed to play the published game. Portrait mode gives the clearest layout.
+
+- Tap the buttons and the playfield to place gravity wells.
+- Drag a well to move it; use the on-screen strength controls to tune it.
+- Tap **Run**, then lift your finger. You do not need to hold the screen while an orbit settles.
+- When creating your system, tap a world and choose **Inspect**. Pinch with two fingers or use **+ / −** to zoom.
+- Your progress saves in that browser on that phone. Keep its site data to keep your systems.
+
 ## Run
 
 Install Node.js 20 or newer, then run:
