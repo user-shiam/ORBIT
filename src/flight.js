@@ -9,10 +9,11 @@ export class FlightLesson{
     const d=this.definition;this.level={...d,centers:[]};this.star={x:500,y:320,mu:d.mu,type:'star'};this.fields=[];
     this.particles=d.mode==='race'?[body(110,d.mu),{...body(230,d.mu,Math.PI),group:1}]:[body(d.radius,d.mu)];
     this.time=0;this.status='ready';this.progress=0;this.failure=null;this.event=null;this.turns=this.particles.map(()=>0);this.previousAngles=this.particles.map(p=>Math.atan2(p.y-320,p.x-500));this.pathClock=0;this.paths=this.particles.map(()=>[]);this.tagged=null;this.innerGate=false;this.outerGate=false;
-    this.speed=d.startSpeed;this.angle=Math.PI/2;if(d.mode!=='race')this.setLaunch(this.speed,this.angle);
+    this.closestDistance=Infinity;this.star.type=d.mode==='flyby'?'black-hole':'star';this.star.captureRadius=d.captureRadius;
+    this.speed=d.startSpeed;this.angle=d.mode==='flyby'?0:Math.PI/2;if(d.mode==='flyby'){Object.assign(this.particles[0],{x:100,y:140});this.previousAngles[0]=Math.atan2(-180,-400);}if(d.mode!=='race')this.setLaunch(this.speed,this.angle);
   }
   get sources(){return [this.star];}
-  get gates(){return this.definition.mode==='ellipse'?[{x:410,y:320,r:25,passed:this.innerGate},{x:690,y:320,r:25,passed:this.outerGate}]:[];}
+  get gates(){return this.definition.mode==='flyby'?[{...this.definition.exit,passed:this.status==='won'}]:this.definition.mode==='ellipse'?[{x:410,y:320,r:25,passed:this.innerGate},{x:690,y:320,r:25,passed:this.outerGate}]:[];}
   get analysis(){return orbitAnalysis(this.particles[this.tagged??0],this.star);}
   setLaunch(speed,angle=this.angle){
     if(this.status!=='ready'||this.definition.mode==='race'||![speed,angle].every(Number.isFinite))return false;
@@ -27,6 +28,13 @@ export class FlightLesson{
     for(let i=0;i<this.particles.length;i++){
       const p=this.particles[i];integrate(p,this.sources,dt);const angle=Math.atan2(p.y-320,p.x-500),change=Math.atan2(Math.sin(angle-this.previousAngles[i]),Math.cos(angle-this.previousAngles[i]));this.turns[i]+=change;this.previousAngles[i]=angle;
       const a=orbitAnalysis(p,this.star),travel=Math.abs(this.turns[i]),d=this.definition;
+      if(d.mode==='flyby'){
+        this.closestDistance=Math.min(this.closestDistance,a.distance);
+        if(a.distance<=d.captureRadius){this.fail('captured');return;}
+        this.progress=Math.min(.95,Math.max(0,(p.x-100)/735));
+        if(a.bound===false&&Math.hypot(p.x-d.exit.x,p.y-d.exit.y)<=d.exit.r){this.win();return;}
+        if(a.distance>620){this.fail('missed-exit');return;}
+      }
       if(d.mode==='escape'&&a.distance>=430&&!a.bound){this.win();return;}
       if(d.mode==='ellipse'){
         if(travel>.5&&Math.hypot(p.x-410,p.y-320)<25)this.innerGate=true;
@@ -52,6 +60,6 @@ export class FlightLesson{
   }
   win(){this.status='won';this.progress=1;this.event='win';}
   retry(){const ghost=this.paths.map(path=>path.map(p=>[...p])),speed=this.speed,angle=this.angle,tag=this.tagged;this.reset();this.ghost=ghost;if(this.definition.mode==='race')this.tagged=tag;else this.setLaunch(speed,angle);}
-  demonstrate(){this.retry();if(this.definition.mode==='race')this.tag(this.definition.solutionTag);else this.setLaunch(this.definition.solutionSpeed,this.definition.mode==='escape'?0:Math.PI/2);this.start();}
-  predict(p,seconds=12){const copy={...p},points=[];for(let i=0;i<seconds*120;i++){integrate(copy,this.sources,STEP);if(i%12===0)points.push([copy.x,copy.y]);if(Math.hypot(copy.x-500,copy.y-320)<20||Math.hypot(copy.x-500,copy.y-320)>650)break;}return points;}
+  demonstrate(){this.retry();if(this.definition.mode==='race')this.tag(this.definition.solutionTag);else this.setLaunch(this.definition.solutionSpeed,['escape','flyby'].includes(this.definition.mode)?0:Math.PI/2);this.start();}
+  predict(p,seconds=12){const copy={...p},points=[];for(let i=0;i<seconds*120;i++){integrate(copy,this.sources,STEP);if(i%12===0)points.push([copy.x,copy.y]);if(Math.hypot(copy.x-500,copy.y-320)<(this.definition.captureRadius||20)||Math.hypot(copy.x-500,copy.y-320)>650)break;}return points;}
 }

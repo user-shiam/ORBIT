@@ -113,6 +113,7 @@ export class Renderer {
     for(const source of sources){
       if(sim.genesis&&source.kind==='celestial')continue;
       if(sim.genesis&&!reduced){const echo=source.ttl===undefined?1:Math.min(1,source.ttl/(source.lifetime||3)),col=source.type==='paint'?[.64,.52,1]:source.mu<0?[1,.48,.6]:[.4,.74,1];for(let i=0;i<12;i++){const turn=(i/12+this.phase*.12)%1,r=(source.mu<0?turn:1-turn)*50,a=i*2.399+this.phase*.7;add(points,source.x+Math.cos(a)*r,source.y+Math.sin(a)*r,col,echo*.17,18/this.scale);}}
+      if(source.type==='black-hole'){this.blackHole(c,source);continue;}
       const {x,y}=source,repel=source.mu<0,color=repel?'#ff8b79':source.type==='star'?'#efd296':'#8de1d6';
       const radius=source.type==='star'?Math.max(17,10/this.scale):Math.max(13,8/this.scale);
       const glow=c.createRadialGradient(x,y,0,x,y,70);glow.addColorStop(0,repel?'rgba(246,115,91,.2)':'rgba(115,223,210,.16)');glow.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=glow;c.fillRect(x-70,y-70,140,140);
@@ -133,6 +134,14 @@ export class Renderer {
       for(let i=0;i<lines.length;i+=14){f.strokeStyle=`rgba(${lines[i+2]*255},${lines[i+3]*255},${lines[i+4]*255},${lines[i+5]})`;f.beginPath();f.moveTo(lines[i],lines[i+1]);f.lineTo(lines[i+7],lines[i+8]);f.stroke();}
       for(let i=0;i<points.length;i+=7){f.fillStyle=`rgba(${points[i+2]*255},${points[i+3]*255},${points[i+4]*255},${points[i+5]})`;f.shadowBlur=10;f.shadowColor=f.fillStyle;f.beginPath();f.arc(points[i],points[i+1],points[i+6]/5,0,Math.PI*2);f.fill();}f.shadowBlur=0;
     }
+  }
+  blackHole(c,source){
+    const {x,y,captureRadius:r}=source,s=this.scale;c.save();
+    const glow=c.createRadialGradient(x,y,r*.7,x,y,r*1.9);glow.addColorStop(0,'#00000000');glow.addColorStop(.45,'#e7955230');glow.addColorStop(1,'#00000000');c.fillStyle=glow;c.fillRect(x-r*2,y-r*2,r*4,r*4);
+    for(let i=0;i<5;i++){c.strokeStyle=i%2?'#e7c78755':'#f6a97b88';c.lineWidth=(i===2?3:1)/s;c.beginPath();c.ellipse(x,y,r*(1.12+i*.12),r*(.32+i*.055),-.3,0,Math.PI*2);c.stroke();}
+    c.fillStyle='#020508';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+    this.circle(c,x,y,r,'#ffb19b',1.5/s);c.setLineDash([3/s,5/s]);this.circle(c,x,y,r+8/s,'#ffb19b44',1/s);c.setLineDash([]);
+    c.restore();
   }
   arrow(c,x,y,dx,dy,color){const length=Math.hypot(dx,dy);if(length<.1)return;const limit=Math.min(1,100/length),xx=x+dx*limit,yy=y+dy*limit,a=Math.atan2(dy,dx),h=7/this.scale;c.save();c.strokeStyle=color;c.lineWidth=1.5/this.scale;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.lineTo(xx-Math.cos(a-.45)*h,yy-Math.sin(a-.45)*h);c.moveTo(xx,yy);c.lineTo(xx-Math.cos(a+.45)*h,yy-Math.sin(a+.45)*h);c.stroke();c.restore();}
   celestials(c,sim,selected){
