@@ -14,18 +14,6 @@ Open **[Play ORBIT in your browser](https://user-shiam.github.io/ORBIT/)** direc
 - When creating your system, tap a world and choose **Inspect**. Pinch with two fingers or use **+ / −** to zoom.
 - Your progress saves in that browser on that phone. Keep its site data to keep your systems.
 
-## Run
-
-Install Node.js 20 or newer, then run:
-
-```sh
-npm start
-```
-
-Open http://localhost:4173. No package installation or compilation is required. On Windows, you can also double-click **Start ORBIT.cmd**.
-
-To play on a phone, run **Play on phone.cmd**, connect both devices to the same Wi-Fi, and open the printed local-network address. Keep the computer running while you play.
-
 ## Play
 
 Choose **Play ORBIT**. Eleven connected chapters take you from simple gravity puzzles to a living solar system:
@@ -42,5 +30,3 @@ The first three lessons are untimed. The main action button guides your next ste
 Progress and up to eight systems save locally in your browser. **Continue journey** resumes your current chapter. **Chapter map** lets you revisit earlier lessons; **Playground** offers freeform practice.
 
 This is a simplified gravity game. No accounts, ads, purchases, or analytics are included. Browser storage must remain available to keep saves between sessions.
-
-The public version is published from `main`. Ongoing development takes place on `develop`.
