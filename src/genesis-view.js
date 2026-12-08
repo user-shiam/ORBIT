@@ -13,6 +13,11 @@ export function universeProgress(){
 function GenesisProgress(snapshot){return snapshot.completed?6:snapshot.core.mass<1000?0:snapshot.planets.length<4?1:snapshot.moons.length<2?2:!snapshot.belt.length||!snapshot.planets.some(p=>p.ringMass)?3:!snapshot.planets.some(p=>p.surface==='habitable')?4:5;}
 const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ub=(action,label,cls='')=>`<button class="${cls}" data-universe-action="${action}">${label}</button>`;
+export function livingContext(){
+  library||=new UniverseLibrary();let g=library.current();if(!g?.completed){const system=library.systems.find(s=>s.snapshot.completed);if(!system)return null;g=library.select(system.id);}if(!g)return null;
+  const p=g.planets.find(p=>p.surface==='habitable')||g.planets.find(p=>g.temperate(p));if(!p)return null;
+  return {systemId:library.activeId,planetId:p.id,name:p.name,seed:g.seed,radius:p.radius,stable:g.isBalanced(p),warmth:Math.max(.3,Math.min(.75,.55+(g.spec.zone[0]+g.spec.zone[1]-2*p.radius)/200)),water:Math.min(.95,p.waterMass/p.mass*2),destinations:g.planets.filter(d=>d.id!==p.id).map(d=>({id:d.id,name:d.name,radius:d.radius,stable:g.isBalanced(d),gas:d.gas>.5,water:d.waterMass/d.mass}))};
+}
 export class GenesisView{
   constructor(root,{modal,closeModal,toast,sound,reduced=()=>false}){
     this.reduced=reduced;this.root=root;this.modal=modal;this.closeModal=closeModal;this.sound=sound;this.noticeText='';this.noticeUntil=0;this.toast=message=>{this.noticeText=message;this.noticeUntil=performance.now()+2400;};
@@ -23,7 +28,7 @@ export class GenesisView{
     this.handler=e=>{const b=e.target.closest('[data-universe-action]');if(b)this.action(b.dataset.universeAction,b);};root.addEventListener('click',this.handler);
     this.visibility=()=>{if(document.hidden)this.pause();};document.addEventListener('visibilitychange',this.visibility);
     this.beforeUnload=()=>library.save(this.model);window.addEventListener('pagehide',this.beforeUnload);
-    this.bindCanvas();this.refresh();
+    this.$('.genesis-controls').insertAdjacentHTML('beforeend','<button class="life-next-entry" data-action="life" hidden>Explore your living world →</button>');this.bindCanvas();this.refresh();
   }
   $(selector){return this.root.querySelector(selector);}
   cancelGesture(){this.dragImpulse=null;this.preview=null;this.heldForce=false;this.pendingForce=null;}
@@ -145,7 +150,7 @@ export class GenesisView{
   }
   refresh(){
     const g=this.model,o=g.objective;
-    this.$('.genesis-screen').dataset.phase=g.phase;this.$('.genesis-screen').dataset.complete=String(g.completed);
+    this.$('.genesis-screen').dataset.phase=g.phase;this.$('.genesis-screen').dataset.complete=String(g.completed);this.$('[data-action="life"]').hidden=!g.completed;
     this.$('.genesis-screen').dataset.gestureTool=this.tool;this.$('.genesis-screen').dataset.preview=String(!!this.preview);
     this.$('#universe-name').textContent=g.name;this.$('#genesis-chapter').textContent=`CHAPTER ${String(g.phase+INTRO_COUNT+1).padStart(2,'0')} / ${CHAPTER_COUNT} · ${o.title}`;
     this.$('#genesis-objective').textContent=o.text;this.$('#genesis-progress').style.width=Math.min(100,o.progress*100)+'%';

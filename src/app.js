@@ -5,6 +5,8 @@ import {Renderer} from './renderer.js';
 import {Sound} from './audio.js';
 import {lessons,lessonState} from './lessons.js';
 import {GenesisView,universeProgress} from './genesis-view.js';
+import {LifeView,lifeProgress,lifeHasRoom} from './life-view.js';
+import {livingContext} from './genesis-view.js';
 import {journeyState,CHAPTER_COUNT} from './journey.js';
 import {chapterMap} from './chapter-map.js';
 
@@ -32,18 +34,19 @@ let storageNotice=false;
 function save(){try{localStorage.setItem('orbit-v1',JSON.stringify(saved));}catch{if(!storageNotice){toast('Browser storage is unavailable. Progress lasts for this session.');storageNotice=true;}}}
 let screen='home',sim=null,renderer=null,tool='attract',selected=null,prediction=true,showFields=true,hint=false,speed=1,accumulator=0,lastTime=0,lastTrail=0,lastTone=0,resultShown=false,drag=null,toastTimer;
 const app=$('#app');
-let universeView=null,flightView=null;
+let universeView=null,flightView=null,lifeView=null;
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3200);}
 function button(name,label,cls='',attrs=''){return `<button class="${cls}" ${label?`aria-label="${label}"`:''} ${attrs}>${icon(name)}${label?`<span>${label}</span>`:''}</button>`;}
-function header(){return `<header class="topbar"><button class="brand" data-action="home" aria-label="ORBIT home">${icon('orbit')}<span>ORBIT<span class="brand-sub">GRAVITATIONAL PLAYGROUND</span></span></button><nav aria-label="Main navigation">${(screen==='game'||screen==='genesis'||screen==='flight')?button('back','Chapters','quiet nav-map','data-action="campaign"'):(screen==='campaign'||screen==='genesis')?button('back','Back to space','quiet','data-action="home"'):'<span class="edition"><i></i> A PLAYGROUND FOR THE CURIOUS</span>'}${button(sound.enabled?'sound':'mute','','icon-button','data-action="sound" aria-label="'+(sound.enabled?'Mute sound':'Enable sound')+'" title="Sound"')}${button('help','','icon-button','data-action="help" aria-label="How to play"')}${button('settings','','icon-button','data-action="settings" aria-label="Settings"')}</nav></header>`;}
+function header(){return `<header class="topbar"><button class="brand" data-action="home" aria-label="ORBIT home">${icon('orbit')}<span>ORBIT<span class="brand-sub">GRAVITATIONAL PLAYGROUND</span></span></button><nav aria-label="Main navigation">${(screen==='game'||screen==='genesis'||screen==='flight'||screen==='life')?button('back','Chapters','quiet nav-map','data-action="campaign"'):(screen==='campaign'||screen==='genesis')?button('back','Back to space','quiet','data-action="home"'):'<span class="edition"><i></i> A PLAYGROUND FOR THE CURIOUS</span>'}${button(sound.enabled?'sound':'mute','','icon-button','data-action="sound" aria-label="'+(sound.enabled?'Mute sound':'Enable sound')+'" title="Sound"')}${button('help','','icon-button','data-action="help" aria-label="How to play"')}${button('settings','','icon-button','data-action="settings" aria-label="Settings"')}</nav></header>`;}
 function canvases(){return '<canvas id="universe" aria-hidden="true"></canvas><canvas id="overlay" aria-label="Gravitational simulation. Use Attract or Repel, then click or touch to place a field." tabindex="0"></canvas>';}
-function mount(content){if(flightView){flightView.dispose();flightView=null;}clearTimeout(toastTimer);$('#toast').classList.remove('visible');if(universeView){universeView.dispose();universeView=null;}if(renderer)renderer.dispose();renderer=null;app.innerHTML=header()+content+'<dialog id="modal"></dialog>';$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});}
-function progress(){const state=universeProgress();if(universeView){const g=universeView.model;state.started=state.started||g.core.mass>0;state.phase=g.phase;state.done=Math.max(state.done,g.completed?6:g.phase);}return journeyState(saved.completed,state);}
+function mount(content){if(lifeView){lifeView.dispose();lifeView=null;}if(flightView){flightView.dispose();flightView=null;}clearTimeout(toastTimer);$('#toast').classList.remove('visible');if(universeView){universeView.dispose();universeView=null;}if(renderer)renderer.dispose();renderer=null;app.innerHTML=header()+content+'<dialog id="modal"></dialog>';$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});}
+function progress(){const state=universeProgress();if(universeView){const g=universeView.model;state.started=state.started||g.core.mass>0;state.phase=g.phase;state.done=Math.max(state.done,g.completed?6:g.phase);}return journeyState(saved.completed,state,lifeProgress());}
 function openUniverse(){if(!progress().creationUnlocked){start(progress().nextLesson??0);toast('Learn the gravity tools first. Star birth follows chapter '+levels.length+'.');return;}screen='genesis';sim=null;mount('<div id="genesis-host"></div>');universeView=new GenesisView(app,{modal,closeModal,toast,sound,reduced:()=>saved.reduced});}
+function openLife(index=null){const p=progress();if(!p.lifeUnlocked){toast('Reach Solar Harmony to explore living worlds.');return;}if(index!==null&&index>0&&!p.lifeCompleted.includes(['seeds','variation','drift','selection','islands','web','collapse','recovery','minds','commons','two-futures','exodus'][index-1]))return;const context=livingContext();if(!context){toast('Open a completed system with a living world first.');return;}if(!lifeHasRoom(context)){toast('Eight living-world experiments are saved. Revisit one of those worlds to continue.');return;}screen='life';sim=null;mount('<div id="life-host"></div>');lifeView=new LifeView(app,context,{modal,closeModal,sound,onMap:campaign,mission:index,reduced:()=>saved.reduced});window.scrollTo(0,0);}
 function initRenderer(){renderer=new Renderer($('#universe'),$('#overlay'),{allowPortrait:screen==='game'});}
 function home(){screen='home';sim=new Simulation(-1);sim.fields[0].x=520;selected=null;mount(`<main class="home"><div class="hero"><p class="eyebrow"><span class="small-line"></span> MAKE SPACE FOR WONDER</p><h1>A little gravity.<br><em>Infinite</em><br>possibility.</h1><p class="hero-copy">You don’t control the stars.<br>You control the forces that move them.</p><div class="hero-actions">${button('arrow',progress().done||universeProgress().started?'Continue journey':'Play ORBIT','primary','data-action="begin"')}${button('orbit','Chapter map','text-button','data-action="campaign"')}${button('orbit','Playground','text-button','data-action="sandbox"')}</div><div class="hero-meta"><span>${CHAPTER_COUNT} connected chapters</span><b>·</b><span>Endless ways to play</span></div></div><div class="home-universe">${canvases()}<div class="universe-label"><span class="live-dot"></span> A SMALL UNIVERSE, WAITING FOR YOU</div><div class="diagram-label label-one"><span>01</span> ATTRACTION</div><div class="diagram-label label-two"><span>∞</span> POSSIBILITY</div><div class="art-caption">EVERYTHING IS CONNECTED.<br>CHANGE ONE THING.</div></div><footer class="home-footer"><span>OBSERVE <b>→</b> INFLUENCE <b>→</b> DISCOVER</span><span>Made of motion. Guided by you.</span><span class="version">ORBIT / EXPERIMENTAL V.01</span></footer></main>`);initRenderer();}
 function unlocked(i){return i===0||saved.completed.includes(i-1)||saved.completed.includes(i);}
-function begin(){const p=progress();if(p.route==='creation')openUniverse();else start(p.nextLesson??0);}
+function begin(){const p=progress();if(p.route==='life')openLife();else if(p.route==='creation')openUniverse();else start(p.nextLesson??0);}
 function campaign(){screen='campaign';mount(chapterMap(levels,progress(),icon));}
 function start(index){
   if(index>=0&&!unlocked(index)){toast('Complete the previous experiment first.');return;}
@@ -183,7 +186,7 @@ function updateHUD(){
   $('#body-count').textContent=`${sim.particles.filter(p=>p.alive).length} PARTICLES · ${sim.fields.length} FIELDS`;
   if(!sandbox && (sim.status==='won'||sim.status==='failed')&&!resultShown){resultShown=true;result();}
 }
-function modal(content,cls=''){if(screen==='flight')flightView?.pause();if(screen==='genesis')universeView?.pause();const d=$('#modal');d.className=cls;d.innerHTML=`<button class="modal-close icon-button" data-action="close" aria-label="Close dialog">${icon('close')}</button>${content}`;if(!d.open)d.showModal();}
+function modal(content,cls=''){if(screen==='life')lifeView?.pause();if(screen==='flight')flightView?.pause();if(screen==='genesis')universeView?.pause();const d=$('#modal');d.className=cls;d.innerHTML=`<button class="modal-close icon-button" data-action="close" aria-label="Close dialog">${icon('close')}</button>${content}`;if(!d.open)d.showModal();}
 function closeModal(){const d=$('#modal');if(d?.open)d.close();}
 function result(){
   const won=sim.status==='won',i=sim.index;
@@ -191,7 +194,7 @@ function result(){
   const titles=['Your first orbit!','You balanced the pull!','Receiver powered!','Your particle is free!','Ready to fly.'];
   modal(`<div class="result-orbit ${won?'':'failed-orbit'}">${icon(won?'orbit':'reset')}</div><p class="eyebrow">${won?'CHAPTER COMPLETE':'A DIFFERENT KIND OF DISCOVERY'}</p><h2>${won?titles[i]:'Try a new path.'}</h2><p>${won?(levels[i].description):(sim.time>=sim.level.time?'The time limit was reached. Reset the particles, then adjust your fields.':'The particle left the system or touched a source. Reset, move the field, and try a new path.')}</p><div class="result-stats"><div><span>SIM TIME</span><strong>${sim.time.toFixed(1)}s</strong></div><div><span>${i<4?'WELLS USED':'ENERGY RESERVED'}</span><strong>${i<4?sim.fields.length:`${Math.round(sim.spent)} <small>/ ${sim.level.budget}</small>`}</strong></div></div><div class="modal-actions">${won?button('arrow',i<levels.length-1?'Next chapter':'Create your first star','primary',`data-action="${i<levels.length-1?'next':'universe'}"`):button('reset','Reset & adjust','primary','data-action="restart"')}${button(won?'back':'help',won?'Chapter map':'Review this lesson','quiet',`data-action="${won?'campaign':'lesson'}"`)}</div>`,'result-modal');
 }
-function help(){
+function help(){if(screen==='life'){lifeView.showHelp();return;}
   if(screen==='flight'){flightView.showHelp();return;}
   if(screen==='genesis'){universeView.action('help');return;}
   const wasRunning=screen==='game'&&sim.status==='running';if(wasRunning){sim.status='paused';updateHUD();}
@@ -200,13 +203,14 @@ function help(){
 function settings(){if(screen==='game'&&sim.status==='running'){sim.status='paused';updateHUD();}modal(`<p class="eyebrow">YOUR CORNER OF THE COSMOS</p><h2>A space that <em>feels right.</em></h2><label class="setting-row"><span>Sound<small>Soft procedural tones for interactions and discoveries.</small></span><input id="sound-setting" type="checkbox" ${sound.enabled?'checked':''}/></label><label class="setting-row"><span>Reduce decorative motion<small>Reduce decorative field effects and keep the title artwork still. Gameplay continues normally.</small></span><input id="motion-setting" type="checkbox" ${saved.reduced?'checked':''}/></label><p class="dialog-note">Campaign progress saves automatically in this browser. No accounts, ads, or analytics. This prototype uses no external artwork or audio.</p>${button('check','Back to the universe','primary','data-action="close"')}`);$('#sound-setting').addEventListener('change',async e=>{sound.enabled=e.target.checked;await sound.unlock();saved.sound=sound.enabled;e.target.checked=sound.enabled;save();refreshSound();sound.tone();});$('#motion-setting').addEventListener('change',e=>{saved.reduced=e.target.checked;save();});}
 function refreshSound(){const b=$('[data-action="sound"]');if(b){b.innerHTML=icon(sound.enabled?'sound':'mute');b.setAttribute('aria-label',sound.enabled?'Mute sound':'Enable sound');}}
 app.addEventListener('click',async e=>{
+  const life=e.target.closest('[data-life-chapter]');if(life&&!life.disabled){openLife(Number(life.dataset.lifeChapter));return;}
   const creation=e.target.closest('[data-creation-step]');if(creation&&!creation.disabled){openUniverse();return;}
   const level=e.target.closest('[data-level]');if(level){start(Number(level.dataset.level));return;}
   const tb=e.target.closest('[data-tool]');if(tb){selectTool(tb.dataset.tool);return;}
   const b=e.target.closest('[data-action]');if(!b)return;
   const action=b.dataset.action;
   if(action==='home')home();else if(action==='begin')begin();else if(action==='campaign')campaign();else if(action==='sandbox')start(-1);
-  else if(action==='universe')openUniverse();
+  else if(action==='universe')openUniverse();else if(action==='life')openLife();
   else if(action==='help')help();else if(action==='settings')settings();else if(action==='close')closeModal();
   else if(action==='sound'){sound.enabled=!sound.enabled;await sound.unlock();saved.sound=sound.enabled;save();refreshSound();sound.tone();}
   else if(action==='run'){await sound.unlock();run();}else if(action==='restart')restart();
@@ -246,6 +250,7 @@ function frame(timestamp){
   if(renderer)renderer.draw(sim,{home:screen==='home',fields:showFields,prediction,selected,hint,reduced:saved.reduced});
   if(universeView)universeView.tick(dt);
   if(flightView)flightView.tick(dt);
+  if(lifeView)lifeView.tick(dt);
   updateHUD();requestAnimationFrame(frame);
 }
 home();requestAnimationFrame(frame);

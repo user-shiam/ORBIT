@@ -28,7 +28,7 @@ To play on a phone, run **Play on phone.cmd**, connect both devices to the same 
 
 ## Play
 
-Choose **Play ORBIT**. Seventeen connected chapters take you from simple gravity puzzles to a living solar system:
+Choose **Play ORBIT**. Twenty-nine connected chapters take you from simple gravity puzzles to a living solar system:
 
 - Learn attraction, strength, particle receivers, repulsion, and balanced fields.
 - Launch an orbit, escape naturally, visit elliptical gates, compare orbital periods, and adapt to a stronger star.
@@ -58,6 +58,16 @@ The public version is published from `main`. Ongoing development takes place on 
 
 The final release check requires five uninterrupted seconds of natural balance after artificial fields disappear. These development changes can be reviewed by running `develop` locally; the public play link continues to serve `main`.
 
-The develop journey now has eleven gravity lessons followed by six creation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
+The develop journey now has eleven gravity lessons, six creation chapters, and twelve life-to-civilisation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
 
 Dark Passage uses softened Newtonian gravity with an enlarged capture boundary for play. The black-hole artwork is schematic; relativity, light bending and time dilation are not simulated.
+
+## Living worlds on develop
+
+After Solar Harmony, choose **Explore your living world** or continue from the home screen. Twelve connected challenges introduce habitats, heritable variation, drift, selection, isolation, three-level food webs, collapse, recovery, communities, shared resources, crises and relocation. Existing orbital lessons and created systems remain available.
+
+Select Coast, Upland or Shallows, seed populations, change conditions and advance seasons. Science reveals trait distributions, resource limits and food-web relationships. History retains recent events, rewind checkpoints and alternative branches. Societies support trade, shared-water agreements, relief, mediation and changing leaders. Exodus transfers a limited number of settlers to a prepared refuge on another stable planet from your own system.
+
+These are aggregate, hypothetical alien-life and social models. Social-learning capability in Minds and stellar warming in Exodus are authored scenarios. They are not inevitable evolutionary stages or scientific forecasts. Ecology advances in model seasons while orbital physics is paused. Return to orbits to change a world; those conditions are reflected when you revisit its ecology. Simulation uses bounded worker steps with a local fallback. No million-year orbital propagation is claimed.
+
+Life experiments use separate local storage and do not rewrite older orbital or creation saves. Each challenge starts with 120 Intervention; seeding and climate powers are fictional assists. Up to eight living-world experiments retain 120 recent events, eight checkpoints and four alternative histories each. Storage availability and device limits still apply.
