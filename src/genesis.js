@@ -17,6 +17,7 @@ export class Genesis {
     this.starType=STAR_TYPES[type]?type:'yellow';this.seed=seed>>>0;this.nextId=1;
     this.name='Asteria';this.time=0;this.status='ready';this.fields=[];this.planets=[];this.moons=[];this.comets=[];this.belt=[];
     this.formation=null;this.harmony=0;this.completed=false;this.event=null;this.ignitedAt=null;this.trailClock=0;this.discovered=[];
+    this.intervention=120;this.interventionPhase=0;this.history=[];this.historyClock=0;
     this.core={...particle(500,320),id:'star',kind:'celestial',bodyType:'star',name:'Asteria',mu:0};
     this.dust=Array.from({length:80},()=>{const a=this.random()*TAU,r=80+this.random()*220;return particle(500+Math.cos(a)*r,320+Math.sin(a)*r,-Math.sin(a)*15,Math.cos(a)*15,20);});
   }
@@ -39,7 +40,7 @@ export class Genesis {
   }
   get objective(){
     return [
-      {title:'Let there be light',text:`Gather dust into a star · ${this.core.mass.toFixed(0)} / 1000 mass`,action:'gather',label:'Gather cosmic dust',progress:this.core.mass/1000},
+      {title:'Let there be light',text:`Pull dust into the light · ${Math.round(this.core.mass/10)}% gathered`,action:'gather',label:'Guide the dust for me',progress:this.core.mass/1000},
       {title:'Worlds from dust',text:`Form four orbiting planets · ${this.planets.length} / 4`,action:'planet',label:this.formation?'Accreting material…':'Form a planet',progress:this.planets.length/4},
       {title:'A little company',text:`Grow two moons from debris · ${this.moons.length} / 2`,action:'moon',label:this.formation?'Accreting material…':'Grow a moon',progress:this.moons.length/2},
       {title:'Rings & wandering rocks',text:'Shape a planetary ring and an asteroid belt.',action:this.planets.some(p=>p.ringMass)?'belt':'ring',label:this.planets.some(p=>p.ringMass)?'Form asteroid belt':'Shape a planetary ring',progress:(Number(!!this.belt.length)+Number(this.planets.some(p=>p.ringMass)))/2},
@@ -48,17 +49,47 @@ export class Genesis {
     ][this.phase];
   }
   chooseStar(type){if(this.core.mass||!STAR_TYPES[type])return false;this.starType=type;return true;}
-  gather(){if(this.mature)return false;this.fields=[{id:'gather',x:500,y:320,mu:MU*2.4,type:'attract',strength:100}];this.status='running';return true;}
+  gather(){if(this.mature)return false;if(this.intervention<=0)this.intervention=120;this.fields=[{id:'gather',x:500,y:320,mu:MU*2.4,type:'attract',strength:100}];this.status='running';return true;}
   setForce(x,y,type='attract'){
     if(!finite(x,y)||!['attract','repel','vortex','paint'].includes(type))return false;
+    if(this.intervention<=0)return false;
     x=clamp(x,30,970);y=clamp(y,30,610);if(!this.completed)this.harmony=0;
     if(type==='paint'){
       if(this.fields.filter(f=>f.type==='paint').length>=16)this.fields.splice(this.fields.findIndex(f=>f.type==='paint'),1);
-      this.fields.push({id:'paint-'+this.nextId++,x,y,mu:MU*.08,type,ttl:8,strength:8});
+      this.fields.push({id:'paint-'+this.nextId++,x,y,mu:MU*.08,baseMu:MU*.08,type,ttl:8,lifetime:8,strength:8});
       if(this.fields.filter(f=>f.type==='paint').length>=8)this.discover('artist');
-    }else this.fields=[...this.fields.filter(f=>f.type==='paint'),{id:'force',x,y,type,mu:type==='repel'?-MU*.65:MU*1.8,strength:100}];
+    }else{const mu=type==='repel'?-MU*.65:MU*1.8;this.fields=[...this.fields.filter(f=>f.type==='paint'),{id:'force',x,y,type,mu,baseMu:mu,ttl:3,lifetime:3,strength:100}];}
     return true;
   }
+  get rewindSeconds(){const records=this.completed?this.history.filter(h=>h.world.completed):this.history;return records.length?Math.min(3,this.time-records[0].world.time):0;}
+  checkpoint(){this.history.push({world:this.snapshot()});while(this.history.length>15)this.history.shift();}
+  rewind(){
+    if(this.rewindSeconds<.5)return false;
+    const records=this.completed?this.history.filter(h=>h.world.completed):this.history;
+    if(!records.length)return false;
+    const record=[...records].reverse().find(h=>h.world.time<=this.time-3)||records[0];
+    const restored=Genesis.restore(record.world);if(!restored)return false;
+    const notes=[...new Set([...this.discovered,...restored.discovered])],history=records.filter(h=>h.world.time<=restored.time);
+    Object.assign(this,restored);this.discovered=notes;this.history=history;this.event='rewind';return true;
+  }
+  impulseBody(id){return [...this.planets,...this.comets].find(p=>p.id===id);}
+  impulseDelta(dx,dy){if(!finite(dx,dy))return null;const length=Math.hypot(dx,dy);if(length<.01)return null;const scale=Math.min(1,80/length,this.intervention*20/length);return scale>0?{x:dx*scale,y:dy*scale,cost:length*scale/20}:null;}
+  impulse(id,dx,dy){
+    const body=this.impulseBody(id),d=this.impulseDelta(dx,dy);if(!body||!d)return false;
+    body.vx+=d.x;body.vy+=d.y;body.trail=[];this.intervention=Math.max(0,this.intervention-d.cost);if(!this.completed)this.harmony=0;this.status='running';return true;
+  }
+  previewImpulse(id,dx,dy){
+    const original=this.impulseBody(id),d=this.impulseDelta(dx,dy);if(!original||!d)return null;
+    const body={...original,vx:original.vx+d.x,vy:original.vy+d.y},target=this.planets.find(p=>p.id===body.targetId),movingTarget=target?{...target}:null,points=[];let near=false;
+    for(let i=0;i<480;i++){
+      const time=(i+1)/120,fields=this.fields.filter(f=>f.ttl===undefined||f.ttl>time).map(f=>({...f,mu:f.baseMu!==undefined?f.baseMu*Math.max(0,(f.ttl-time)/f.lifetime):f.mu}));
+      if(movingTarget)integrate(movingTarget,[this.core,...fields],1/120);
+      integrate(body,[this.core,...(movingTarget?[movingTarget]:[]),...fields],1/120);if(i%8===0)points.push([body.x,body.y]);
+      if(Math.hypot(body.x-500,body.y-320)<32){near=true;break;}if(Math.hypot(body.x-500,body.y-320)>900)break;
+    }
+    return {start:[original.x,original.y],delta:[d.x,d.y],points,near};
+  }
+  get risky(){return this.planets.some(p=>!this.isBalanced(p))||this.comets.some(c=>{const p=this.planets.find(p=>p.id===c.targetId);return p&&Math.hypot(c.x-p.x,c.y-p.y)<75;});}
   takeMass(amount){
     if(!Number.isFinite(amount)||amount<=0||this.material+1e-6<amount)return false;
     let remaining=amount;
@@ -115,7 +146,7 @@ export class Genesis {
   sendComet(){
     const p=this.temperatePlanet;if(!p||this.comets.length||p.waterMass/p.mass>=.25||!this.takeMass(20))return false;
     const r=Math.hypot(p.x-500,p.y-320),nx=(p.x-500)/r,ny=(p.y-320)/r;
-    this.comets.push({...particle(p.x+nx*55,p.y+ny*55,p.vx-nx*70,p.vy-ny*70,20),targetId:p.id,ice:true});this.status='running';return true;
+    this.comets.push({...particle(p.x+nx*55,p.y+ny*55,p.vx-nx*70,p.vy-ny*70,20),id:'comet-'+this.nextId++,name:'Ice comet',bodyType:'comet',targetId:p.id,ice:true});this.status='running';return true;
   }
   stabilize(){
     if(!this.mature)return false;this.fields=[];if(!this.completed)this.harmony=0;
@@ -133,7 +164,9 @@ export class Genesis {
   }
   step(dt){
     if(this.status!=='running'||!finite(dt)||dt<=0||dt>.1)return;
-    this.time+=dt;this.fields=this.fields.filter(f=>{if(f.ttl!==undefined)f.ttl-=dt;return f.ttl===undefined||f.ttl>0;});
+    if(!this.history.length)this.checkpoint();
+    this.time+=dt;const drain=this.fields.reduce((n,f)=>n+Math.abs(f.baseMu??f.mu)/MU*2,0)*dt;this.intervention=Math.max(0,this.intervention-drain);
+    this.fields=this.fields.filter(f=>{if(f.ttl!==undefined)f.ttl-=dt;if(f.baseMu!==undefined)f.mu=f.baseMu*Math.max(0,f.ttl/f.lifetime);return this.intervention>0&&(f.ttl===undefined||f.ttl>0);});
     const sources=this.sources,wasMature=this.mature;
     for(const p of this.dust){
       integrate(p,sources,dt);
@@ -158,24 +191,28 @@ export class Genesis {
       if(!f.fragments.length){b.mu=120000*b.mass/60;if(f.kind==='planet'){b.surface=this.classify(b);this.planets.push(b);}else this.moons.push(b);this.formation=null;this.event='formed';this.recordDiscoveries();}
     }
     for(const comet of this.comets){
-      const target=this.planets.find(p=>p.id===comet.targetId);integrate(comet,[this.core,target],dt);
+      const target=this.planets.find(p=>p.id===comet.targetId);integrate(comet,[this.core,target,...this.fields],dt);
       if(Math.hypot(comet.x-target.x,comet.y-target.y)<15){target.mass+=comet.mass;target.waterMass+=comet.mass;target.mu=120000*target.mass/60;comet.mass=0;this.event='water';}
       else if(Math.hypot(comet.x-500,comet.y-320)>1000){this.dust.push({...comet,x:500,y:100,trail:[]});comet.mass=0;}
     }
     this.comets=this.comets.filter(p=>p.mass>0);
     for(const p of this.planets){const wet=p.waterMass/p.mass>=.25;if(wet&&this.temperate(p)&&this.isBalanced(p))p.lifeAge+=dt;p.surface=this.classify(p);}
     if(this.phase===5&&this.stability>=85&&!this.fields.length){this.harmony+=dt;if(this.harmony>=5&&!this.completed){this.completed=true;this.event='complete';this.recordDiscoveries();}}else if(!this.completed)this.harmony=0;
-    this.trailClock+=dt;if(this.trailClock>=1/25){this.trailClock=0;this.recordDiscoveries();for(const p of [...this.planets,...this.comets]){p.trail.push([p.x,p.y]);if(p.trail.length>80)p.trail.shift();}}
+    this.trailClock+=dt;if(this.trailClock>=1/25){this.trailClock=0;this.recordDiscoveries();for(const p of [...this.dust,...this.planets,...this.comets]){p.trail.push([p.x,p.y]);if(p.trail.length>(this.dust.includes(p)?18:80))p.trail.shift();}}
+    if(this.phase>this.interventionPhase){this.interventionPhase=this.phase;this.intervention=120;}
+    this.historyClock+=dt;if(this.historyClock>=.25){this.historyClock=0;this.checkpoint();}
   }
   moveMoon(m,dt){const p=this.planets.find(p=>p.id===m.parentId);integrate(m.local,[{x:0,y:0,mu:p.mu}],dt);m.x=p.x+m.local.x;m.y=p.y+m.local.y;}
   massBalance(){return this.core.mass+this.material+this.planets.reduce((n,p)=>n+p.mass+p.ringMass,0)+this.moons.reduce((n,p)=>n+p.mass,0)+this.belt.reduce((n,p)=>n+p.mass,0)+this.comets.reduce((n,p)=>n+p.mass,0)+(this.formation?this.formation.body.mass+this.formation.fragments.reduce((n,p)=>n+p.mass,0):0);}
-  snapshot(){const keys=['starType','seed','nextId','name','time','core','dust','planets','moons','comets','belt','formation','harmony','completed','ignitedAt','discovered'];return {version:1,...Object.fromEntries(keys.map(k=>[k,structuredClone(this[k])]))};}
+  snapshot(){const keys=['starType','seed','nextId','name','time','core','dust','planets','moons','comets','belt','formation','harmony','completed','ignitedAt','discovered','intervention','interventionPhase'];return {version:1,...Object.fromEntries(keys.map(k=>[k,structuredClone(this[k])]))};}
   static restore(data){
     if(!data||data.version!==1||!STAR_TYPES[data.starType])return null;
     function valid(value,depth=0){if(depth>9)return false;if(typeof value==='number')return Number.isFinite(value);if(Array.isArray(value))return value.length<=300&&value.every(v=>valid(v,depth+1));if(value&&typeof value==='object')return Object.keys(value).length<35&&Object.entries(value).every(([k,v])=>!['__proto__','constructor','prototype'].includes(k)&&valid(v,depth+1));return value===null||typeof value==='string'||typeof value==='boolean';}
     if(!valid(data))return null;
     try{
-      const g=new Genesis(data.starType);for(const key of Object.keys(g.snapshot()))if(key!=='version'){if(data[key]===undefined){if(key!=='discovered')return null;}else g[key]=structuredClone(data[key]);}
+      const g=new Genesis(data.starType);for(const key of Object.keys(g.snapshot()))if(key!=='version'){if(data[key]===undefined){if(!['discovered','intervention','interventionPhase'].includes(key))return null;}else g[key]=structuredClone(data[key]);}
+      if(!finite(g.intervention,g.interventionPhase)||g.intervention<0||g.intervention>120||!Number.isInteger(g.interventionPhase)||g.interventionPhase<0||g.interventionPhase>5)return null;
+      if(data.interventionPhase===undefined)g.interventionPhase=g.phase;
       if(!Array.isArray(g.discovered)||g.discovered.some(id=>!DISCOVERIES.some(d=>d.id===id)))return null;g.discovered=[...new Set(g.discovered)];
       if(!Array.isArray(g.planets)||g.planets.length>4||g.moons.length>2||g.core.mass<0||g.core.mass>1000||Math.abs(g.massBalance()-TOTAL_MASS)>.01)return null;
       const bodies=[g.core,...g.dust,...g.planets,...g.moons,...g.comets,...g.belt,...(g.formation?[g.formation.body,...g.formation.fragments]:[])];
@@ -184,6 +221,7 @@ export class Genesis {
       if(!finite(g.time,g.harmony,g.nextId)||g.time<0||g.harmony<0||g.nextId<1)return null;
       if(g.moons.some(m=>!g.planets.some(p=>p.id===m.parentId)))return null;
       if(g.comets.some(c=>!g.planets.some(p=>p.id===c.targetId)))return null;
+      for(const c of g.comets){if(!c.id)c.id='comet-'+g.nextId++;c.name='Ice comet';c.bodyType='comet';}
       if(g.completed&&(!g.mature||g.planets.length!==4||g.moons.length!==2||!g.belt.length||!g.planets.some(p=>p.ringMass)||!g.planets.some(p=>p.lifeAge>=5)||g.harmony<5))return null;
       g.status='paused';g.fields=[];if(!g.completed)g.harmony=0;g.recordDiscoveries();return g;
     }catch{return null;}
