@@ -1,0 +1,22 @@
+export const FLIGHT_LEVELS=[
+  {name:'Falling Sideways',category:'LEARN 06 · VELOCITY',kind:'flight',mode:'orbit',mu:1000000,radius:180,startSpeed:50,solutionSpeed:75,
+    description:'Give a world sideways motion. Let gravity bend its path.',objective:'Launch a comfortable orbit. Let it complete one revolution.',
+    concept:'orbit-as-free-fall',reveal:'The world kept its forward motion while gravity kept turning it inward. An orbit needs no continuous forward push.',
+    hints:['Watch where the previous path turns inward.','Try more sideways speed, rather than a push straight away from the star.','A launch near 75 model units/s gives this world room to fall around the star.']},
+  {name:'Go Free',category:'LEARN 07 · ESCAPE',kind:'flight',mode:'escape',mu:1000000,radius:190,startSpeed:70,solutionSpeed:110,
+    description:'Use velocity to leave a star behind.',objective:'Launch beyond the outer boundary on an unbound trajectory.',concept:'bound-and-unbound',
+    reveal:'Enough kinetic energy can make the trajectory unbound. The star still pulls on the world as it leaves.',
+    hints:['A wide ellipse can still return. Watch whether the path closes.','Try pointing outward and adding speed.','Try an outward launch near 110 model units/s. The gold boundary marks your destination.']},
+  {name:'Long Way Round',category:'LEARN 08 · ELLIPSES',kind:'flight',mode:'ellipse',mu:1000000,radius:190,startSpeed:75,solutionSpeed:60,
+    description:'A useful orbit does not have to be a circle.',objective:'Fly through both gold orbital gates in a single bound orbit.',concept:'elliptical-orbits',
+    reveal:'The world travelled faster near the star and slower farther away. Both parts belonged to the same elliptical orbit.',
+    hints:['The circular path misses the inner gate.','A little less sideways speed makes a more stretched orbit.','Try a sideways launch near 60 model units/s. Both gates must be crossed after launch.']},
+  {name:'Higher',category:'LEARN 09 · ORBITAL PERIOD',kind:'flight',mode:'race',mu:1000000,radius:110,startSpeed:0,solutionTag:0,
+    description:'Two worlds. One star. Which gets around first?',objective:'Tag the world you think will finish an orbit first, then let them race.',concept:'period-and-distance',
+    reveal:'The inner world completed its shorter orbit first. Around the same star, a higher circular orbit has a longer period.',
+    hints:['Compare the lengths of the two paths.','Open Science to compare their estimated periods.','Tag the inner world and observe one complete revolution.']},
+  {name:'New Sun',category:'LEARN 10 · TRANSFER',kind:'flight',mode:'orbit',mu:2400000,radius:230,startSpeed:75,solutionSpeed:100,
+    description:'A stronger star. Find the new orbit without changing the rule.',objective:'Keep this world in a comfortable orbit for one revolution.',concept:'central-mass-and-speed',
+    reveal:'This stronger star required more sideways speed at this distance. You used the same relationship in a different system.',
+    hints:['The star has more gravitational influence than before.','The old launch may curve inward too sharply.','Try more sideways speed. Around 100 model units/s is a useful starting point.']}
+];

@@ -49,13 +49,22 @@ export class Renderer {
   transform(c){const s=this.scale*this.dpr,b=this.viewBox;c.setTransform(this.portrait?0:s,this.portrait?s:0,this.portrait?-s:0,this.portrait?0:s,this.portrait?(this.ox+(b.height+b.y)*this.scale)*this.dpr:this.ox*this.dpr-b.x*s,this.portrait?this.oy*this.dpr-b.x*s:this.oy*this.dpr-b.y*s);}
   text(c,text,x,y){c.save();c.translate(x,y);if(this.portrait)c.rotate(-Math.PI/2);c.fillText(text,0,0);c.restore();}
   circle(c,x,y,r,color,width=1){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.strokeStyle=color;c.lineWidth=width;c.stroke();}
-  draw(sim,{fields=true,prediction=true,selected=null,hint=false,home=false,reduced=false}={}) {
+  draw(sim,{fields=true,prediction=true,selected=null,hint=false,home=false,reduced=false,impulsePreview=null,lab=false,ghostMarker=null}={}) {
     this.phase+=reduced?0:.008;
     const c=this.ctx,dpr=this.dpr;
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.overlay.width,this.overlay.height);
     this.transform(c);
     for(const s of this.stars){c.fillStyle=`rgba(181,212,214,${s.r>1?.42:.2})`;c.beginPath();c.arc(s.x,s.y,s.r,0,Math.PI*2);c.fill();}
     const sources=sim.sources;
+    if(sim.flight){
+      c.save();c.lineWidth=1/this.scale;c.setLineDash([3/this.scale,5/this.scale]);c.strokeStyle='#8c9a9a55';
+      for(const path of sim.ghost||[]){if(!path.length)continue;c.beginPath();c.moveTo(...path[0]);for(const p of path)c.lineTo(...p);c.stroke();}c.setLineDash([]);
+      if(ghostMarker){this.circle(c,...ghostMarker,13/this.scale,'#ffb19b',1.5/this.scale);}
+      for(const gate of sim.gates){this.circle(c,gate.x,gate.y,gate.r,gate.passed?'#a6e2d2':'#e7c787',2/this.scale);if(gate.passed)this.circle(c,gate.x,gate.y,gate.r-5,'#a6e2d277',1/this.scale);}
+      if(sim.definition.mode==='escape'){c.setLineDash([4/this.scale,6/this.scale]);this.circle(c,500,320,430,'#e7c78777',1.5/this.scale);c.setLineDash([]);}
+      for(let i=0;i<sim.particles.length;i++){const p=sim.particles[i];if(sim.status==='ready')this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');if(sim.tagged===i)this.circle(c,p.x,p.y,18/this.scale,'#e7c787',1.5/this.scale);if(lab){this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');const dx=500-p.x,dy=320-p.y,r2=dx*dx+dy*dy+196;this.arrow(c,p.x,p.y,dx*sim.star.mu/r2**1.5*2,dy*sim.star.mu/r2**1.5*2,'#e7c787');}}
+      c.restore();
+    }
     if(fields && sources.length){
       c.strokeStyle='rgba(117,193,186,.07)';c.lineWidth=.8;
       for(let x=0;x<=W;x+=40){c.beginPath();for(let y=0;y<=H;y+=12){let xx=x,yy=y;for(const f of sources){const dx=x-f.x,dy=y-f.y,r=Math.hypot(dx,dy);const a=Math.min(19,Math.abs(f.mu)/70000/(1+r*r/16000));xx-=dx/(r||1)*a;yy-=dy/(r||1)*a;}if(y===0)c.moveTo(xx,yy);else c.lineTo(xx,yy);}c.stroke();}
@@ -94,14 +103,16 @@ export class Renderer {
     }else{
       for(const p of sim.particles){
         if(!p.alive)continue;
-        const color=p.group===1?colors.gold:colors.cyan;
+        const color=sim.genesis&&p.bodyType==='planet'&&!sim.isBalanced(p)?colors.coral:p.group===1?colors.gold:colors.cyan;
         for(let i=1;i<p.trail.length;i++){const a=i/p.trail.length;add(lines,p.trail[i-1][0],p.trail[i-1][1],color,a*.6);add(lines,p.trail[i][0],p.trail[i][1],color,a*.6);}
+        if(sim.genesis||sim.flight)for(let i=0;i<p.trail.length;i+=3){const q=p.trail[i];add(points,q[0],q[1],sim.genesis&&p.mass>0&&p.mass<25?[.42,.72,1]:color,(i+1)/p.trail.length*.12,14/this.scale);}
         const pixels=sim.genesis?(p.mass<1?4:p.kind==='celestial'?12:p.ice?18:10):20;
         add(points,p.x,p.y,color,sim.genesis&&p.mass<1?.5:1,Math.max(sim.genesis?3:18,pixels/this.scale));
       }
     }
     for(const source of sources){
       if(sim.genesis&&source.kind==='celestial')continue;
+      if(sim.genesis&&!reduced){const echo=source.ttl===undefined?1:Math.min(1,source.ttl/(source.lifetime||3)),col=source.type==='paint'?[.64,.52,1]:source.mu<0?[1,.48,.6]:[.4,.74,1];for(let i=0;i<12;i++){const turn=(i/12+this.phase*.12)%1,r=(source.mu<0?turn:1-turn)*50,a=i*2.399+this.phase*.7;add(points,source.x+Math.cos(a)*r,source.y+Math.sin(a)*r,col,echo*.17,18/this.scale);}}
       const {x,y}=source,repel=source.mu<0,color=repel?'#ff8b79':source.type==='star'?'#efd296':'#8de1d6';
       const radius=source.type==='star'?Math.max(17,10/this.scale):Math.max(13,8/this.scale);
       const glow=c.createRadialGradient(x,y,0,x,y,70);glow.addColorStop(0,repel?'rgba(246,115,91,.2)':'rgba(115,223,210,.16)');glow.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=glow;c.fillRect(x-70,y-70,140,140);
@@ -112,6 +123,10 @@ export class Renderer {
       if(source.id===selected){c.setLineDash([3,4]);this.circle(c,x,y,31,'#eef5ef',1);c.setLineDash([]);c.font=`${Math.max(10,9/this.scale)}px monospace`;c.textAlign='center';c.fillStyle='#d8e6e2';this.text(c,`${Math.round(source.strength)}%`,this.portrait?x+53:x,this.portrait?y:y+48);}
     }
     if(sim.genesis)this.celestials(c,sim,selected);
+    if(impulsePreview){
+      const p=impulsePreview;c.save();c.strokeStyle=p.near?'#ff9d78':'#a6e2d2';c.lineWidth=Math.max(1.2,1.2/this.scale);c.setLineDash([4/this.scale,5/this.scale]);c.beginPath();c.moveTo(...p.start);for(const q of p.points)c.lineTo(...q);c.stroke();c.setLineDash([]);this.arrow(c,...p.start,p.delta[0]*2,p.delta[1]*2,'#e7c787');c.restore();
+    }
+    if(lab&&sim.genesis){const b=[...sim.planets,...sim.comets].find(p=>p.id===selected);if(b){const dx=sim.core.x-b.x,dy=sim.core.y-b.y,r2=dx*dx+dy*dy+196,ax=dx*sim.core.mu/r2**1.5,ay=dy*sim.core.mu/r2**1.5;this.arrow(c,b.x,b.y,b.vx*.6,b.vy*.6,'#a6e2d2');this.arrow(c,b.x,b.y,ax*2,ay*2,'#e7c787');}}
     if(this.gl){const gl=this.gl;gl.clear(gl.COLOR_BUFFER_BIT);for(const [data,mode,isPoints]of [[lines,gl.LINES,false],[points,gl.POINTS,true]]){if(!data.length)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.uniform1i(this.pointsUniform,isPoints?1:0);gl.drawArrays(mode,0,data.length/7);}}
     else {
       const f=this.fallback;f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,this.canvas.width,this.canvas.height);this.transform(f);
@@ -119,6 +134,7 @@ export class Renderer {
       for(let i=0;i<points.length;i+=7){f.fillStyle=`rgba(${points[i+2]*255},${points[i+3]*255},${points[i+4]*255},${points[i+5]})`;f.shadowBlur=10;f.shadowColor=f.fillStyle;f.beginPath();f.arc(points[i],points[i+1],points[i+6]/5,0,Math.PI*2);f.fill();}f.shadowBlur=0;
     }
   }
+  arrow(c,x,y,dx,dy,color){const length=Math.hypot(dx,dy);if(length<.1)return;const limit=Math.min(1,100/length),xx=x+dx*limit,yy=y+dy*limit,a=Math.atan2(dy,dx),h=7/this.scale;c.save();c.strokeStyle=color;c.lineWidth=1.5/this.scale;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.lineTo(xx-Math.cos(a-.45)*h,yy-Math.sin(a-.45)*h);c.moveTo(xx,yy);c.lineTo(xx-Math.cos(a+.45)*h,yy-Math.sin(a+.45)*h);c.stroke();c.restore();}
   celestials(c,sim,selected){
     const star=sim.core,s=this.scale;
     if(sim.mature){

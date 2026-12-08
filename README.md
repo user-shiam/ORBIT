@@ -28,9 +28,10 @@ To play on a phone, run **Play on phone.cmd**, connect both devices to the same 
 
 ## Play
 
-Choose **Play ORBIT**. Eleven connected chapters take you from simple gravity puzzles to a living solar system:
+Choose **Play ORBIT**. Sixteen connected chapters take you from simple gravity puzzles to a living solar system:
 
 - Learn attraction, strength, particle receivers, repulsion, and balanced fields.
+- Launch an orbit, escape naturally, visit elliptical gates, compare orbital periods, and adapt to a stronger star.
 - Gather dust into a red dwarf, yellow star, or blue giant.
 - Grow planets and choose hot, temperate, or frozen orbits.
 - Add moons, planetary rings, and an asteroid belt.
@@ -44,3 +45,16 @@ Progress and up to eight systems save locally in your browser. **Continue journe
 This is a simplified gravity game. No accounts, ads, purchases, or analytics are included. Browser storage must remain available to keep saves between sessions.
 
 The public version is published from `main`. Ongoing development takes place on `develop`.
+
+## New controls on develop
+
+- **Pull / Push:** touch and drag space to shape gravity. Lift your finger and the field fades over three simulation seconds. Gravity paint lasts eight seconds.
+- **Impulse:** drag a planet or ice comet. The dotted path previews its motion; release to apply the arrow's push.
+- **Intervention:** fields and impulses use a limited supply. Natural gravity is free, and each new creation chapter replenishes the supply. Guided gathering and Stabilize remain available as assists.
+- **Rewind:** return up to three simulation seconds and pause to try another approach. Rewind history lasts for the current play session.
+- **Time:** cycle through 1×, 4×, 8× and 32×. An unstable orbit or close comet encounter returns the game to 1×.
+- **Lab:** reveal material, time, star details, and velocity/gravity vectors when you want them.
+
+The final release check requires five uninterrupted seconds of natural balance after artificial fields disappear. These development changes can be reviewed by running `develop` locally; the public play link continues to serve `main`.
+
+The develop journey now has ten gravity lessons followed by six creation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
