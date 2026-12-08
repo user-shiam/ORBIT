@@ -2,8 +2,26 @@ import {LivingWorld} from './life.js';
 import {LIFE_CHAPTERS} from './life-data.js';
 export class LifeLibrary{
   constructor(storage=null){
-    this.storage=storage;this.available=true;this.completed=[];this.entries=[];this.active=null;
-    try{this.storage=storage||globalThis.localStorage;const d=JSON.parse(this.storage?.getItem('orbit-life-v1')||'null');if(d?.version===1){this.completed=Array.isArray(d.completed)?[...new Set(d.completed.filter(id=>LIFE_CHAPTERS.some(m=>m.id===id)))]:[];this.entries=(Array.isArray(d.entries)?d.entries:[]).slice(0,8).filter(e=>typeof e.key==='string'&&e.key.length<150&&LivingWorld.restore(e.world)).map(e=>({...e,checkpoints:(e.checkpoints||[]).filter(s=>LivingWorld.restore(s.world)).slice(-8),branches:(e.branches||[]).filter(b=>LivingWorld.restore(b.world)).slice(-4)}));this.active=this.entries.some(e=>e.key===d.active)?d.active:null;}}catch{this.available=false;}
+    this.storage=storage;this.available=true;this.readOnly=false;this.lastSerialized=null;this.statusMessage='';this.completed=[];this.entries=[];this.active=null;
+    try{
+      this.storage=storage||globalThis.localStorage;const raw=this.storage?.getItem('orbit-life-v1');this.lastSerialized=raw??null;const d=raw?JSON.parse(raw):null;
+      if(d!==null){
+        if(d?.version!==1||!Array.isArray(d.entries)||!Array.isArray(d.completed)){this.readOnly=true;this.statusMessage='This save format could not be loaded. The original data is preserved; this session will not overwrite it.';}
+        else{
+          this.completed=[...new Set(d.completed.filter(id=>LIFE_CHAPTERS.some(m=>m.id===id)))];if(d.completed.some(id=>!LIFE_CHAPTERS.some(m=>m.id===id)))this.readOnly=true;const keys=new Set();
+          for(const e of d.entries.slice(0,8)){
+            if(!e||typeof e.key!=='string'||e.key.length>=150||keys.has(e.key)||!LivingWorld.restore(e.world)){this.readOnly=true;continue;}keys.add(e.key);
+            const checkpoints=Array.isArray(e.checkpoints)?e.checkpoints:[],branches=Array.isArray(e.branches)?e.branches:[];
+            const validCheckpoints=checkpoints.filter(s=>s&&LivingWorld.restore(s.world)),validBranches=branches.filter(b=>b&&typeof b.name==='string'&&b.name.length<200&&LivingWorld.restore(b.world));
+            if(validCheckpoints.length!==checkpoints.length||validBranches.length!==branches.length)this.readOnly=true;
+            this.entries.push({...e,checkpoints:validCheckpoints.slice(-8),branches:validBranches.slice(-4)});
+          }
+          if(d.entries.length>8)this.readOnly=true;
+          if(this.readOnly)this.statusMessage='Some saved history could not be loaded. Readable worlds remain available; the original save will not be overwritten.';
+          this.active=this.entries.some(e=>e.key===d.active)?d.active:null;
+        }
+      }
+    }catch{this.available=false;this.readOnly=true;this.statusMessage='Saved data is unreadable or storage is unavailable. The original data is preserved; changes remain in this session.';}
   }
   hasRoom(context){return this.entries.length<8||this.entries.some(e=>e.key===context.systemId+':'+context.planetId);}
   get entry(){return this.entries.find(e=>e.key===this.active);}
@@ -16,5 +34,12 @@ export class LifeLibrary{
   save(g){if(this.entry)this.entry.world=g.snapshot();if(g.won&&!this.completed.includes(g.definition.id))this.completed.push(g.definition.id);return this.persist();}
   rewind(g){const e=this.entry;if(!e?.checkpoints.length)return null;e.branches.push({name:'Alternative at season '+g.epoch,world:g.snapshot()});e.branches=e.branches.slice(-4);const prior=LivingWorld.restore(e.checkpoints.pop().world);if(prior){e.world=prior.snapshot();this.persist();}return prior;}
   branch(index){const e=this.entry,b=e?.branches[index];if(!b)return null;const current={name:'Alternative at season '+e.world.epoch,world:e.world};e.world=b.world;e.branches[index]=current;e.checkpoints=[];this.persist();return LivingWorld.restore(e.world);}
-  persist(){try{this.storage?.setItem('orbit-life-v1',JSON.stringify({version:1,completed:this.completed,active:this.active,entries:this.entries}));return !!this.storage;}catch{this.available=false;return false;}}
+  persist(){
+    if(this.readOnly)return false;
+    try{
+      if(!this.storage)return false;
+      if((this.storage.getItem('orbit-life-v1')??null)!==this.lastSerialized){this.readOnly=true;this.statusMessage='Another tab changed the save. That save is preserved. Reload before continuing; recent changes remain in this session.';return false;}
+      const next=JSON.stringify({version:1,completed:this.completed,active:this.active,entries:this.entries});this.storage.setItem('orbit-life-v1',next);this.lastSerialized=next;return true;
+    }catch{this.available=false;this.statusMessage='Storage is full or unavailable. Your previous save is preserved; recent changes remain in this session.';return false;}
+  }
 }

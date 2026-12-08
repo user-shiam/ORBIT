@@ -7,12 +7,12 @@ export function traitMean(p){const n=abundance(p);return n?sum(p.bins.map((v,i)=
 export function traitVariance(p){const m=traitMean(p),n=abundance(p);return n?sum(p.bins.map((v,i)=>v*(TRAITS[i]-m)**2))/n:0;}
 export class LivingWorld{
   constructor(context={},mission=0){
-    this.version=1;this.ruleset=1;this.freeplay=false;this.context=structuredClone(context);this.mission=mission;this.epoch=0;this.nextId=1;
+    this.version=1;this.ruleset=2;this.freeplay=false;this.context=structuredClone(context);this.mission=mission;this.epoch=0;this.nextId=1;
     this.rng={ecology:(context.seed||7321)>>>0,evolution:((context.seed||7321)^0x91e10da5)>>>0,society:((context.seed||7321)^0xdeadbeef)>>>0};
-    this.budget=120;this.heat=0;this.drought=0;this.corridor=true;this.populations=[];this.societies=[];this.events=[];this.predictions=[];
+    this.budget=120;this.heat=0;this.drought=0;this.corridor=true;this.populations=[];this.societies=[];this.events=[];this.predictions=[];this.seededHabitats=[];
     this.births=0;this.mutations=0;this.speciations=0;this.isolated=0;this.hold=0;this.won=false;this.warning=null;this.autoPause=true;this.protectedUntil=0;this.collapseBaseline=0;this.changed=false;this.refuges=[];this.colony=null;this.transit=null;this.socialReady=0;this.conflict=false;this.crisisSeasons=0;this.baseMean=0;this.environmentStable=context.stable!==false;
     const warm=clamp(Number.isFinite(context.warmth)?context.warmth:.55,.3,.75),water=clamp(Number.isFinite(context.water)?context.water:.65,.35,.9);
-    this.habitats=[{id:0,name:'Coast',temp:warm,water,resource:90},{id:1,name:'Upland',temp:clamp(warm-.23),water:water*.7,resource:70},{id:2,name:'Shallows',temp:clamp(warm+.08),water:.95,resource:100}];
+    this.habitats=[{id:0,name:'Coast',temp:warm,water,resource:90,bufferUntil:0},{id:1,name:'Upland',temp:clamp(warm-.23),water:water*.7,resource:70,bufferUntil:0},{id:2,name:'Shallows',temp:clamp(warm+.08),water:.95,resource:100,bufferUntil:0}];
     this.log('A new experiment begins on '+(context.name||'your world')+'.');this.setup(mission);
   }
   rand(domain='ecology'){this.rng[domain]=(Math.imul(this.rng[domain],1664525)+1013904223)>>>0;return this.rng[domain]/4294967296;}
@@ -34,13 +34,13 @@ export class LivingWorld{
     if(m===11){this.heat=.18;this.drought=.2;this.log('Stellar warming: choose a stable destination and prepare a refuge.');}
   }
   web(h){this.make(h,'producer',240);this.make(h,'grazer',48);this.make(h,'predator',12);}
-  spend(n){if(this.budget<n)return false;this.budget-=n;return true;}
+  spend(n){if(!Number.isFinite(n)||n<0||this.budget<n)return false;this.budget-=n;return true;}
   act(action,habitat=0,target=null){
     if(!Number.isInteger(habitat)||habitat<0||habitat>2)return false;
     if(['seed','grazer','predator'].includes(action)){
-      if(!this.spend(8))return false;const made=this.make(habitat,action==='seed'?'producer':action,action==='seed'?50:action==='grazer'?20:6);if(!made){this.budget+=8;return false;}this.log('Introduced '+(action==='seed'?'producer':action)+' population in '+this.habitats[habitat].name+'. Creative seeding.');
+      if(!this.spend(8))return false;const made=this.make(habitat,action==='seed'?'producer':action,action==='seed'?50:action==='grazer'?20:6);if(!made){this.budget+=8;return false;}if(action==='seed'&&!this.seededHabitats.includes(habitat))this.seededHabitats.push(habitat);this.log('Introduced '+(action==='seed'?'producer':action)+' population in '+this.habitats[habitat].name+'. Creative seeding.');
     }else if(action==='protect'){
-      if(!this.spend(12))return false;this.protectedUntil=this.epoch+24;this.log('Temporary habitat buffer: resources recover for 24 seasons.');
+      if(!this.spend(12))return false;this.habitats[habitat].bufferUntil=this.epoch+24;this.log(this.habitats[habitat].name+' protected: resources recover for 24 seasons.');
     }else if(action==='warm'||action==='cool'){
       if(!this.spend(8))return false;this.heat=clamp(this.heat+(action==='warm'?.16:-.16),-.4,.4);this.changed=true;this.log('Climate pulse changes habitat temperatures. Creative intervention.');
     }else if(action==='corridor'){
@@ -59,7 +59,7 @@ export class LivingWorld{
     }else if(action==='refuge'){
       const d=this.context.destinations?.find(d=>d.id===target);if(!d||!d.stable||d.gas||this.refuges.includes(d.id)||!this.spend(25))return false;this.refuges.push(d.id);this.log('A sealed, water-recycling refuge is built on '+d.name+'. Speculative technology.');
     }else if(action==='launch'){
-      const d=this.context.destinations?.find(d=>d.id===target);if(!d||!this.refuges.includes(d.id)||this.transit||this.colony||!this.societies.length)return false;
+      const d=this.context.destinations?.find(d=>d.id===target);if(!d||!d.stable||d.gas||!this.refuges.includes(d.id)||this.transit||this.colony||!this.societies.length)return false;
       const cost=Math.ceil(12+Math.abs(d.radius-(this.context.radius||190))*.08),s=this.societies.find(s=>s.population>50);if(!s||!this.spend(cost))return false;const passengers=Math.min(100,Math.floor(s.population/4));s.population-=passengers;this.transit={target:d.id,name:d.name,passengers,remaining:Math.max(3,Math.ceil(Math.abs(d.radius-(this.context.radius||190))/30))};this.log('Colony launched. '+passengers+' settlers leave their home. Transfer is an aggregate model.');
     }else return false;
     return true;
@@ -71,6 +71,12 @@ export class LivingWorld{
   temperature(h){return clamp(h.temp+this.heat+Math.sin(this.epoch*.3+h.id)*.025);}
   total(role,h=null){return sum(this.populations.filter(p=>p.role===role&&(h===null||p.habitat===h)).map(abundance));}
   get viable(){return this.populations.filter(p=>abundance(p)>=3);}
+  get connectedWeb(){return this.habitats.some(h=>['producer','grazer','predator'].every(r=>this.total(r,h.id)>=3));}
+  migrate(){
+    if(!this.corridor||this.mission===2)return;
+    const flows=this.populations.filter(p=>abundance(p)>=30).map(p=>({p,destination:(p.habitat+1)%3,bins:p.bins.map(n=>Math.floor(n*.02))}));
+    for(const f of flows){if(!sum(f.bins))continue;let target=this.populations.find(p=>p.habitat===f.destination&&p.role===f.p.role&&p.lineage===f.p.lineage);if(!target){if(this.populations.length>=24)continue;target={...structuredClone(f.p),id:this.nextId++,habitat:f.destination,bins:TRAITS.map(()=>0),extinct:false};this.populations.push(target);}for(let i=0;i<6;i++){f.p.bins[i]-=f.bins[i];target.bins[i]+=f.bins[i];}target.extinct=false;}
+  }
   capacity(p){
     const h=this.habitats[p.habitat],food=p.role==='producer'?h.resource:p.role==='grazer'?this.total('producer',p.habitat)*.22:this.total('grazer',p.habitat)*.3;
     return Math.max(0,food*(p.role==='producer'?4:1));
@@ -80,8 +86,10 @@ export class LivingWorld{
     const trials=Math.floor(n)+(n%1>0&&this.rand(domain)<n%1?1:0);for(let i=0;i<Math.min(800,trials);i++){let pick=this.rand(domain)*total;for(let j=0;j<weights.length;j++){pick-=weights[j];if(pick<=0||j===weights.length-1){result[j]++;break;}}}return result;
   }
   step(){
-    if(this.won&&!this.freeplay||this.warning)return false;this.epoch++;
-    for(const h of this.habitats){const moisture=clamp(h.water-this.drought+(this.epoch<this.protectedUntil?.5:0)),productivity=moisture*(this.environmentStable?1:.3);h.resource=clamp(h.resource+productivity*12-3-this.total('producer',h.id)*.008,0,120);}
+    if(this.won&&!this.freeplay||this.warning)return false;
+    if(this.transit){const d=this.context.destinations?.find(d=>d.id===this.transit.target);if(!d?.stable||d.gas){this.warning='The destination orbit is unsafe. Return to orbits to stabilize it, or rewind the launch.';this.log(this.warning);return false;}}
+    this.epoch++;
+    for(const h of this.habitats){const moisture=clamp(h.water-this.drought+(this.epoch<h.bufferUntil?.5:0)),productivity=moisture*(this.environmentStable?1:.3);h.resource=clamp(h.resource+productivity*12-3-this.total('producer',h.id)*.008,0,120);}
     for(const p of this.populations){
       const n=abundance(p);if(!n)continue;
       if(this.mission===2){p.bins=this.sample(p.bins,12);continue;}
@@ -91,12 +99,10 @@ export class LivingWorld{
       for(let i=0;i<next.length;i++){if(next[i]>0&&this.rand('evolution')<Math.min(.3,(this.births-birthsBefore)/Math.max(1,nextN)*.6)){const j=clamp(i+(this.rand('evolution')<.5?-1:1),0,5);if(i!==j){next[i]--;next[j]++;this.mutations++;}}}p.bins=next;
       if(abundance(p)===0&&!p.extinct){p.extinct=true;this.log(p.role+' lineage '+p.id+' disappeared from '+this.habitats[p.habitat].name+'.');}
     }
-    if(this.corridor&&this.mission!==2){
-      for(const p of [...this.populations]){const n=abundance(p);if(n<30)continue;const destination=(p.habitat+1)%3,target=this.populations.find(q=>q.habitat===destination&&q.role===p.role&&q.lineage===p.lineage);if(target)for(let i=0;i<6;i++){const move=Math.floor(p.bins[i]*.02);p.bins[i]-=move;target.bins[i]+=move;}}
-    }
+    this.migrate();
     if(!this.corridor){this.isolated++;const ps=this.viable.filter(p=>p.role==='producer');if(ps.length>=2&&Math.abs(traitMean(ps[0])-traitMean(ps[1]))>.12&&this.isolated>=10&&this.mission!==2&&this.speciations===0){ps[1].parent=ps[0].id;ps[1].lineage='daughter-'+ps[1].id;this.speciations++;this.log('An isolated viable population becomes a daughter lineage under the divergence rule.');}}
     if(this.corridor)this.isolated=0;
-    const web=['producer','grazer','predator'].every(r=>this.total(r)>=3);this.socialReady=web?this.socialReady+1:0;
+    this.socialReady=this.connectedWeb?this.socialReady+1:0;
     this.stepSocieties();
     if(this.transit&&--this.transit.remaining<=0){this.colony={...this.transit,food:.8};this.transit=null;this.log('The colony reaches its refuge. A living community survives on another world.');}
     this.checkGoal();
@@ -120,8 +126,8 @@ export class LivingWorld{
   }
   checkGoal(){
     if(this.won)return;
-    const m=this.mission,roles=['producer','grazer','predator'],web=roles.every(r=>this.total(r)>=3);let good=false;
-    if(m===0)good=new Set(this.viable.map(p=>p.habitat)).size>=2;
+    const m=this.mission,web=this.connectedWeb;let good=false;
+    if(m===0)good=this.seededHabitats.length>=2&&new Set(this.viable.map(p=>p.habitat)).size>=2;
     if(m===1)good=this.births>=20&&this.mutations>0;
     if(m===2)good=this.epoch>=8&&Math.abs(traitMean(this.populations[0])-traitMean(this.populations[1]))>.035;
     if(m===3)good=this.changed&&this.viable.length>0&&Math.abs(traitMean(this.populations[0])-this.baseMean)>.035;
@@ -139,11 +145,18 @@ export class LivingWorld{
   snapshot(){return structuredClone(Object.fromEntries(Object.entries(this)));}
   static restore(s){
     try{
-      if(!s||s.version!==1||s.ruleset!==1||!Number.isInteger(s.mission)||s.mission<0||s.mission>=12||!Number.isInteger(s.epoch)||s.epoch<0||s.epoch>1e7||!Array.isArray(s.populations)||s.populations.length>24||s.habitats?.length!==3||s.societies?.length>2||s.events?.length>120)return null;
+      if(!s||s.version!==1||![1,2].includes(s.ruleset)||!Number.isInteger(s.mission)||s.mission<0||s.mission>=12||!Number.isInteger(s.epoch)||s.epoch<0||s.epoch>1e7||!Array.isArray(s.populations)||s.populations.length>24||!Array.isArray(s.habitats)||s.habitats.length!==3||!Array.isArray(s.societies)||s.societies.length>2||!Array.isArray(s.events)||s.events.length>120||!Array.isArray(s.predictions)||s.predictions.length>30||!Array.isArray(s.refuges)||s.refuges.some(id=>typeof id!=='string'))return null;
       const visit=(v,d=0)=>d<12&&(typeof v==='number'?Number.isFinite(v):typeof v==='string'?v.length<1000:Array.isArray(v)?v.length<=256&&v.every(x=>visit(x,d+1)):v&&typeof v==='object'?Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&visit(x,d+1)):v===null||typeof v==='boolean');if(!visit(s))return null;
-      if(!Number.isFinite(s.budget)||s.budget<0||s.budget>120||!s.rng||['ecology','evolution','society'].some(k=>!Number.isInteger(s.rng[k])||s.rng[k]<0||s.rng[k]>4294967295)||s.habitats.some((h,i)=>h.id!==i||h.temp<0||h.temp>1||h.water<0||h.water>1||h.resource<0||h.resource>120))return null;
-      if(s.populations.some(p=>!Number.isInteger(p.habitat)||p.habitat<0||p.habitat>2||!['producer','grazer','predator'].includes(p.role)||p.bins?.length!==6||p.bins.some(n=>n<0||n>800)))return null;
-      const g=new LivingWorld(s.context,s.mission);for(const k of Object.keys(g)){if(!(k in s))return null;g[k]=structuredClone(s[k]);}return g;
+      const inRange=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b;
+      if(!inRange(s.budget,0,120)||!s.rng||['ecology','evolution','society'].some(k=>!Number.isInteger(s.rng[k])||!inRange(s.rng[k],0,4294967295))||s.habitats.some((h,i)=>!h||h.id!==i||typeof h.name!=='string'||!inRange(h.temp,0,1)||!inRange(h.water,0,1)||!inRange(h.resource,0,120)))return null;
+      if(s.populations.some(p=>!p||!Number.isInteger(p.id)||p.id<1||!Number.isInteger(p.habitat)||p.habitat<0||p.habitat>2||typeof p.lineage!=='string'||!['producer','grazer','predator'].includes(p.role)||!Array.isArray(p.bins)||p.bins.length!==6||p.bins.some(n=>!inRange(n,0,800))))return null;
+      if(new Set(s.populations.map(p=>p.id)).size!==s.populations.length)return null;
+      if(s.societies.some(c=>!c||typeof c.name!=='string'||!inRange(c.population,0,5000)||!Number.isInteger(c.leader)||c.leader<1||!Number.isInteger(c.tenure)||!inRange(c.tenure,0,23)||['food','health','trust','institution','grievance','knowledge'].some(k=>!inRange(c[k],0,1))||!Array.isArray(c.factions)||c.factions.length!==3||c.factions.some(n=>!inRange(n,0,1))))return null;
+      if(s.events.some(e=>!e||!Number.isInteger(e.epoch)||!inRange(e.epoch,0,1e7)||typeof e.text!=='string')||['freeplay','won','corridor','autoPause','environmentStable'].some(k=>typeof s[k]!=='boolean'))return null;
+      for(const transfer of [s.transit,s.colony])if(transfer!==null&&(!transfer||typeof transfer.target!=='string'||typeof transfer.name!=='string'||!Number.isInteger(transfer.passengers)||!inRange(transfer.passengers,1,100)||!inRange(transfer.remaining,0,100000)))return null;
+      const g=new LivingWorld(s.context,s.mission);for(const k of Object.keys(g)){if(!(k in s)){if(k==='seededHabitats'){g[k]=[...new Set(s.populations.filter(p=>p.role==='producer').map(p=>p.habitat))];continue;}return null;}g[k]=structuredClone(s[k]);}
+      if(!Array.isArray(g.seededHabitats)||g.seededHabitats.some(h=>!Number.isInteger(h)||h<0||h>2))return null;
+      g.ruleset=2;for(const h of g.habitats){h.bufferUntil??=g.protectedUntil||0;if(!Number.isFinite(h.bufferUntil)||h.bufferUntil<0)return null;}return g;
     }catch{return null;}
   }
 }
