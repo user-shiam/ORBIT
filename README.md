@@ -28,10 +28,11 @@ To play on a phone, run **Play on phone.cmd**, connect both devices to the same 
 
 ## Play
 
-Choose **Play ORBIT**. Sixteen connected chapters take you from simple gravity puzzles to a living solar system:
+Choose **Play ORBIT**. Seventeen connected chapters take you from simple gravity puzzles to a living solar system:
 
 - Learn attraction, strength, particle receivers, repulsion, and balanced fields.
 - Launch an orbit, escape naturally, visit elliptical gates, compare orbital periods, and adapt to a stronger star.
+- Fly a probe around a black hole and through an exit gate, avoiding capture.
 - Gather dust into a red dwarf, yellow star, or blue giant.
 - Grow planets and choose hot, temperate, or frozen orbits.
 - Add moons, planetary rings, and an asteroid belt.
@@ -57,4 +58,6 @@ The public version is published from `main`. Ongoing development takes place on 
 
 The final release check requires five uninterrupted seconds of natural balance after artificial fields disappear. These development changes can be reviewed by running `develop` locally; the public play link continues to serve `main`.
 
-The develop journey now has ten gravity lessons followed by six creation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
+The develop journey now has eleven gravity lessons followed by six creation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
+
+Dark Passage uses softened Newtonian gravity with an enlarged capture boundary for play. The black-hole artwork is schematic; relativity, light bending and time dilation are not simulated.

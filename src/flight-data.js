@@ -18,5 +18,9 @@ export const FLIGHT_LEVELS=[
   {name:'New Sun',category:'LEARN 10 · TRANSFER',kind:'flight',mode:'orbit',mu:2400000,radius:230,startSpeed:75,solutionSpeed:100,
     description:'A stronger star. Find the new orbit without changing the rule.',objective:'Keep this world in a comfortable orbit for one revolution.',concept:'central-mass-and-speed',
     reveal:'This stronger star required more sideways speed at this distance. You used the same relationship in a different system.',
-    hints:['The star has more gravitational influence than before.','The old launch may curve inward too sharply.','Try more sideways speed. Around 100 model units/s is a useful starting point.']}
+    hints:['The star has more gravitational influence than before.','The old launch may curve inward too sharply.','Try more sideways speed. Around 100 model units/s is a useful starting point.']},
+  {name:'Dark Passage',category:'LEARN 11 · BLACK HOLES',kind:'flight',mode:'flyby',mu:1000000,radius:Math.hypot(400,180),startSpeed:45,solutionSpeed:100,captureRadius:70,exit:{x:835,y:620,r:45},
+    description:'Bend a probe around a black hole and find the way out.',objective:'Fly past the black hole and through the gold exit. Avoid the coral capture boundary.',concept:'black-hole-flyby',
+    reveal:'Your probe bent around the black hole and escaped without an extra push. Far away, gravity depends on mass, just as around a star. This fixed source redirects motion; it does not give a free speed boost.',
+    hints:['The gray path shows whether you passed too close or missed the exit.','Try a launch along the entry direction. Too little speed bends the path into the capture zone; too much misses the exit.','Try a launch along the entry direction near 100 model units/s. The enlarged capture boundary is a game rule, not a scale model of an event horizon.']}
 ];
