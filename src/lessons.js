@@ -1,3 +1,4 @@
+import {lessonSetup} from './lesson-setup.js';
 export const lessons = [
   {title:'Attract pulls inward',steps:['Place a well','Tap Run','Balance 2s'],
     detail:'Tap the gold marker to create an attraction well. The particle already has sideways speed: gravity bends it into an orbit. Tap Run, then lift your finger. Two seconds of balance completes this untimed lesson.'},
@@ -13,11 +14,8 @@ export const lessons = [
 
 export function lessonState(sim){
   const lesson=lessons[sim.index];if(!lesson)return null;
-  const running=sim.status==='running',fields=sim.fields;
-  let setup=fields.length>0,instruction='Tap the gold marker, or use Place on target.';
-  if(sim.index===1){const f=fields[0];setup=!!f&&f.type==='attract'&&f.strength>=110&&f.strength<=150&&Math.hypot(f.x-500,f.y-320)<45;instruction=f&&f.strength<110?'Tap + to enter the 110–150% green range.':'Aim for 125%. Tap Run when you are ready.';}
-  if(sim.index===3){setup=fields.some(f=>f.type==='repel');instruction='Choose Repel. Coral fields push particles away.';}
-  if(sim.index===4){setup=fields.filter(f=>f.type==='attract').length===2;instruction='Place one Attract well on each gold marker.';}
+  const running=sim.status==='running',guidance=lessonSetup(sim);
+  let setup=guidance.ready,instruction=guidance.instruction;
   if(setup){
     instruction=running?(sim.level.kind==='orbit'?`${sim.stable}/${sim.particles.length} balanced · ${sim.held.toFixed(1)} / ${sim.level.hold}s`:sim.level.kind==='delivery'?`${sim.collected}/${sim.level.required} received. Watch the gold ring fill.`:'Push the particle through the gold gate.'):sim.status==='paused'?'Tap Resume when you are ready. No holding needed.':'Tap Run, then lift your finger. No holding needed.';
   }
