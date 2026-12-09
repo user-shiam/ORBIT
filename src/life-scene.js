@@ -1,4 +1,4 @@
-import {abundance,traitMean} from './life.js';
+import {abundance} from './life.js';
 const W=720,H=440,TAU=Math.PI*2;
 const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
 const regions=[{x:220,y:280},{x:225,y:90},{x:600,y:245}];
@@ -35,7 +35,7 @@ export class LifeScene{
     let visible=0;const limit=Math.max(1,Math.floor(240/Math.max(1,g.populations.filter(p=>abundance(p)>0).length)));
     for(const p of g.populations){const n=abundance(p);if(n<=0)continue;const count=Math.min(Math.ceil(n),limit,p.role==='producer'?52:20,Math.max(1,Math.ceil(Math.sqrt(n)*(p.role==='producer'?2.1:1.6))));c.save();c.clip(this.path(p.habitat));
       for(let i=0;i<count;i++){const seed=p.id*97+i*13,base=this.point(p.habitat,seed),speed=p.role==='predator'?1.1:.5,move=p.role==='producer'?0:1,x=base.x+Math.sin(this.phase*speed+seed)*16*move,y=base.y+Math.cos(this.phase*speed*.8+seed)*9*move,angle=Math.cos(this.phase*speed+seed)*.35;
-        if(p.role==='producer')this.plant(c,x,y,seed,p.habitat,traitMean(p));else this.creature(c,x,y,angle,p.role,p.habitat,seed);visible++;
+        if(p.role==='producer'){let pick=noise(seed+71)*n,bin=0;while(bin<5&&pick>p.bins[bin]){pick-=p.bins[bin];bin++;}this.plant(c,x,y,seed,p.habitat,.15+bin*.14);}else this.creature(c,x,y,angle,p.role,p.habitat,seed);visible++;
       }c.restore();
     }
     this.communities(c,g,reduced);
@@ -44,6 +44,7 @@ export class LifeScene{
     if(g.activeEvents.some(e=>e.kind==='rains')){c.strokeStyle='#b1e2dd66';c.lineWidth=1;for(let i=0;i<35;i++){const x=noise(i+801)*W,y=(noise(i+66)*H+this.phase*65)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+12);c.stroke();}}
     if(light<1){c.fillStyle=`rgba(0,8,18,${(1-light)*.25})`;c.fillRect(0,0,W,H);}
     c.save();c.strokeStyle='#b7f0dc';c.lineWidth=2.5;c.setLineDash([8,8]);c.stroke(this.path(selected));c.restore();
+    if(Number.isInteger(this.guideTarget)){const q=regions[this.guideTarget];c.strokeStyle='#e7c787';c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,22,0,TAU);c.stroke();c.beginPath();c.moveTo(q.x-7,q.y-37);c.lineTo(q.x,q.y-28);c.lineTo(q.x+7,q.y-37);c.stroke();}
     for(const p of this.pulses){const q=regions[p.h],r=reduced?35:18+p.age*48;c.save();c.globalAlpha=(1-p.age/1.6)*.8;c.strokeStyle=p.kind==='remove'?'#ffb19b':'#c6f4c7';c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,r,0,TAU);c.stroke();c.restore();}
     if(this.zoom===1)this.labels(c,g);this.canvas.dataset.visualGroups=String(visible);
   }
