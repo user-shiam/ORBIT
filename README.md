@@ -81,3 +81,9 @@ Opening a migration corridor allows populations to reach empty neighbouring habi
 **Predict** records a direction and confidence from 1 to 5. After advancing, the game compares actual organism abundance at the stopping season; changes within 10 percent count as similar. Warnings and chapter completion can shorten the requested jump, and the result states the actual duration. Confidence and outcomes remain local, without scores or claims about learning efficacy.
 
 The calendar and predictions survive reload and rewind. Older living-world saves migrate their calendar forward from saved time without retroactive disasters. Deep Time here means moving to a significant model-season event; orbital physics stays paused, and it does not represent million-year orbital propagation.
+
+## Watch the ecosystem
+
+Living worlds now have an animated habitat map. Vegetation, grazers and predators reflect the model's populations; settlements, trade routes and colony journeys appear when those systems exist. Tap the map or the habitat buttons to select an area, and use **Closer view** to inspect it. Press **Run** to watch motion and seasonal change. Science remains optional. Visual marks represent groups, not individual simulated organisms. Pausing and reduced motion stop decorative creature movement; rendering does not change model state or randomness.
+
+Continue also retains access to an earned biosphere when an orbital edit changes its current surface appearance.

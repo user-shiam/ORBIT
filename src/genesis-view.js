@@ -4,6 +4,7 @@ import {UniverseLibrary} from './universe-library.js';
 import {Renderer} from './renderer.js';
 import {STEP} from './physics.js';
 import {DISCOVERIES} from './discoveries.js';
+import {lifeContextFor} from './life-context.js';
 let library;
 export function universeProgress(){
   library||=new UniverseLibrary();const current=library.current();
@@ -15,8 +16,7 @@ const esc=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':
 const ub=(action,label,cls='')=>`<button class="${cls}" data-universe-action="${action}">${label}</button>`;
 export function livingContext(){
   library||=new UniverseLibrary();let g=library.current();if(!g?.completed){const system=library.systems.find(s=>s.snapshot.completed);if(!system)return null;g=library.select(system.id);}if(!g)return null;
-  const p=g.planets.find(p=>p.surface==='habitable')||g.planets.find(p=>g.temperate(p));if(!p)return null;
-  return {systemId:library.activeId,planetId:p.id,name:p.name,seed:g.seed,radius:p.radius,stable:g.isBalanced(p),warmth:Math.max(.3,Math.min(.75,.55+(g.spec.zone[0]+g.spec.zone[1]-2*p.radius)/200)),water:Math.min(.95,p.waterMass/p.mass*2),destinations:g.planets.filter(d=>d.id!==p.id).map(d=>({id:d.id,name:d.name,radius:d.radius,stable:g.isBalanced(d),gas:d.gas>.5,water:d.waterMass/d.mass}))};
+  return lifeContextFor(g,library.activeId);
 }
 export class GenesisView{
   constructor(root,{modal,closeModal,toast,sound,reduced=()=>false}){
