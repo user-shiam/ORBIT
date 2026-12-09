@@ -73,3 +73,11 @@ These are aggregate, hypothetical alien-life and social models. Social-learning 
 Life experiments use separate local storage and do not rewrite older orbital or creation saves. Each challenge starts with 120 Intervention; seeding and climate powers are fictional assists. Up to eight living-world experiments retain 120 recent events, eight checkpoints and four alternative histories each. Storage availability and device limits still apply.
 
 Opening a migration corridor allows populations to reach empty neighbouring habitats; migration transfers existing organisms. Food-web objectives require connected populations in one habitat. Protect applies to the selected habitat. A colony pauses if its destination becomes unsafe, allowing you to repair the orbit and resume. Existing life saves migrate to the corrected rules without discarding worlds. If a save is unreadable, newer, or changed by another tab, the game preserves the original and keeps recent changes in the current session instead of overwriting it.
+
+## Event-driven time and forecasts
+
+**Next event** previews the scheduled dry season, volcanic veil, wet cycle or model stellar brightening. Advance to it to test the world. Potentially damaging events pause before starting until you explicitly resume; event/crisis pauses can be toggled in that panel. Temporary environmental effects expire independently of your climate pulses. The neutral Drift control disables environmental events to keep fitness equal.
+
+**Predict** records a direction and confidence from 1 to 5. After advancing, the game compares actual organism abundance at the stopping season; changes within 10 percent count as similar. Warnings and chapter completion can shorten the requested jump, and the result states the actual duration. Confidence and outcomes remain local, without scores or claims about learning efficacy.
+
+The calendar and predictions survive reload and rewind. Older living-world saves migrate their calendar forward from saved time without retroactive disasters. Deep Time here means moving to a significant model-season event; orbital physics stays paused, and it does not represent million-year orbital propagation.
