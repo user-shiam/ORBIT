@@ -1,3 +1,4 @@
+import {creationGuide} from './creation-guide.js';
 import {INTRO_COUNT,CHAPTER_COUNT} from './journey.js';
 import {STAR_TYPES} from './genesis.js';
 import {UniverseLibrary} from './universe-library.js';
@@ -68,7 +69,12 @@ export class GenesisView{
     const g=this.model;this.sound.unlock();
     if(action.startsWith('star-')){g.chooseStar(action.slice(5));}
     else if(action==='primary'){
-      const a=g.objective.action;let ok=false;
+      const guide=creationGuide(g),a=guide.action;let ok=false;
+      if(guide.disabled)return;
+      if(a==='life'){this.$('[data-action="life"]').click();return;}
+      if(a==='resume'){g.status='running';ok=true;}
+      if(a==='stabilize')ok=g.stabilize();
+      if(a==='temperate')ok=g.movePlanet(guide.target,'temperate');
       if(a==='gather')ok=g.gather();if(a==='planet'){ok=g.beginPlanet(this.blueprint);if(ok)this.blueprint='recommended';}if(a==='moon')ok=g.beginMoon();if(a==='ring')ok=g.addRing();if(a==='belt')ok=g.addBelt();if(a==='comet')ok=g.sendComet();if(a==='release')ok=g.release();
       if(!ok)this.toast(g.formation?'Let this body finish accreting first.':g.comets.length?'The ice comet is on its way.':'The current task is already in progress.');
       this.tool='inspect';
@@ -150,16 +156,16 @@ export class GenesisView{
   }
   refresh(){
     const g=this.model,o=g.objective;
-    this.$('.genesis-screen').dataset.phase=g.phase;this.$('.genesis-screen').dataset.complete=String(g.completed);this.$('[data-action="life"]').hidden=!g.completed;
+    this.$('.genesis-screen').dataset.phase=g.phase;this.$('.genesis-screen').dataset.complete=String(g.completed);this.$('[data-action="life"]').hidden=true;
     this.$('.genesis-screen').dataset.gestureTool=this.tool;this.$('.genesis-screen').dataset.preview=String(!!this.preview);
     this.$('#universe-name').textContent=g.name;this.$('#genesis-chapter').textContent=`CHAPTER ${String(g.phase+INTRO_COUNT+1).padStart(2,'0')} / ${CHAPTER_COUNT} · ${o.title}`;
-    this.$('#genesis-objective').textContent=o.text;this.$('#genesis-progress').style.width=Math.min(100,o.progress*100)+'%';
+    this.$('#genesis-objective').textContent=creationGuide(g).text;this.$('#genesis-progress').style.width=Math.min(100,o.progress*100)+'%';
     this.$('#star-mass').textContent=g.core.mass.toFixed(0);this.$('#cosmic-material').textContent=g.material.toFixed(0);this.$('#system-balance').textContent=g.planets.length?g.stability+'%':'—';
     this.$('#intervention-value').textContent=Math.ceil(g.intervention);this.$('#intervention-fill').style.width=g.intervention/120*100+'%';
     this.$('#force-status').textContent=this.noticeUntil>performance.now()?this.noticeText:g.intervention<=0?'Used up · rewind, or use guided assistance.':this.heldForce?'Shaping · lift your finger to let the field fade.':g.fields.some(f=>f.id==='gather')?'Guided pull · gathering dust.':g.fields.length?`Fields fading · ${Math.max(...g.fields.map(f=>f.ttl||0)).toFixed(1)}s`:'Natural gravity is free.';
     this.$('[data-universe-action="rewind"]').disabled=g.rewindSeconds<.5;this.$('[data-universe-action="rewind"]').textContent=g.rewindSeconds<3?`Rewind ${g.rewindSeconds.toFixed(1)}s`:'Rewind 3s';this.$('[data-universe-action="speed"]').textContent=this.speed+'×';
     for(const t of ['attract','repel','impulse'])this.$(`.direct-tools [data-universe-action="tool-${t}"]`).setAttribute('aria-pressed',String(this.tool===t));this.$('.direct-tools [data-universe-action="tool-impulse"]').disabled=!g.planets.length&&!g.comets.length;
-    const b=this.$('[data-universe-action="primary"]');b.textContent=o.label;b.disabled=!!g.formation||g.phase===4&&(g.comets.length>0||g.planets.some(p=>p.waterMass/p.mass>=.25));
+    const b=this.$('[data-universe-action="primary"]');const guide=creationGuide(g);b.textContent=guide.label;b.disabled=guide.disabled;
     this.$('[data-universe-action="blueprint"]').hidden=g.phase!==1;this.$('[data-universe-action="blueprint"]').disabled=!!g.formation;this.$('[data-universe-action="blueprint"]').textContent=this.blueprint==='recommended'?'Choose orbit':'Orbit: '+this.blueprint;
     this.$('[data-universe-action="journal"]').textContent=`Discoveries ${g.discovered.length}/${DISCOVERIES.length}`;
     this.$('#selected-body').textContent=this.body().mass?this.body().name+' · '+(this.body().id==='star'?g.stage:this.body().bodyType):'Cosmic dust · pull toward the light';
