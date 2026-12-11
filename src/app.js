@@ -51,11 +51,11 @@ function canvases(){return '<canvas id="universe" aria-hidden="true"></canvas><c
 function mount(content){if(lifeView){lifeView.dispose();lifeView=null;}if(flightView){flightView.dispose();flightView=null;}clearTimeout(toastTimer);$('#toast').classList.remove('visible');if(universeView){universeView.dispose();universeView=null;}if(renderer)renderer.dispose();renderer=null;app.innerHTML=header()+content+'<dialog id="modal"></dialog>';$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});}
 function progress(){const state=universeProgress();if(universeView){const g=universeView.model;state.started=state.started||g.core.mass>0;state.phase=g.phase;state.done=Math.max(state.done,g.completed?6:g.phase);}return journeyState(saved.completed,state,lifeProgress());}
 function openUniverse(){if(!progress().creationUnlocked){start(progress().nextLesson??0);toast('Learn the gravity tools first. Star birth follows chapter '+levels.length+'.');return;}screen='genesis';sim=null;mount('<div id="genesis-host"></div>');universeView=new GenesisView(app,{modal,closeModal,toast,sound,reduced:()=>saved.reduced});}
-function openLife(index=null){const p=progress();if(!p.lifeUnlocked){toast('Reach Solar Harmony to explore living worlds.');return;}if(index!==null&&index>0&&!p.lifeCompleted.includes(['seeds','variation','drift','selection','islands','web','collapse','recovery','minds','commons','two-futures','exodus'][index-1]))return;const context=livingContext();if(!context){toast('Open a completed system with a living world first.');return;}if(!lifeHasRoom(context)){toast('Eight living-world experiments are saved. Revisit one of those worlds to continue.');return;}screen='life';sim=null;mount('<div id="life-host"></div>');lifeView=new LifeView(app,context,{modal,closeModal,sound,onMap:campaign,mission:index,reduced:()=>saved.reduced});window.scrollTo(0,0);}
+function openLife(index=null){const p=progress();if(!p.lifeUnlocked){toast('Reach Solar Harmony to explore living worlds.');return;}if(index!==null&&index>0&&!p.lifeCompleted.includes(['seeds','variation','drift','selection','islands','web','collapse','recovery','minds','commons','two-futures','exodus'][index-1]))return;const context=livingContext();if(!context){toast('Open a completed system with a living world first.');return;}if(!lifeHasRoom(context)){toast('Eight living-world experiments are saved. Revisit one of those worlds to continue.');return;}screen='life';sim=null;mount('<div id="life-host"></div>');lifeView=new LifeView(app,context,{modal,closeModal,sound,onMap:finished=>{campaign();if(finished===true)finale();},mission:index,reduced:()=>saved.reduced});window.scrollTo(0,0);}
 function initRenderer(){renderer=new Renderer($('#universe'),$('#overlay'),{allowPortrait:screen==='game'});}
-function home(){screen='home';sim=new Simulation(-1);sim.fields[0].x=520;selected=null;mount(`<main class="home"><div class="hero"><p class="eyebrow"><span class="small-line"></span> MAKE SPACE FOR WONDER</p><h1>A little gravity.<br><em>Infinite</em><br>possibility.</h1><p class="hero-copy">You don’t control the stars.<br>You control the forces that move them.</p><div class="hero-actions">${button('arrow',progress().done||universeProgress().started?'Continue journey':'Play ORBIT','primary','data-action="begin"')}${button('orbit','Chapter map','text-button','data-action="campaign"')}${button('orbit','Playground','text-button','data-action="sandbox"')}</div><div class="hero-meta"><span>${CHAPTER_COUNT} connected chapters</span><b>·</b><span>Endless ways to play</span></div></div><div class="home-universe">${canvases()}<div class="universe-label"><span class="live-dot"></span> A SMALL UNIVERSE, WAITING FOR YOU</div><div class="diagram-label label-one"><span>01</span> ATTRACTION</div><div class="diagram-label label-two"><span>∞</span> POSSIBILITY</div><div class="art-caption">EVERYTHING IS CONNECTED.<br>CHANGE ONE THING.</div></div><footer class="home-footer"><span>OBSERVE <b>→</b> INFLUENCE <b>→</b> DISCOVER</span><span>Made of motion. Guided by you.</span><span class="version">ORBIT / EXPERIMENTAL V.01</span></footer></main>`);initRenderer();}
+function home(){screen='home';sim=new Simulation(-1);sim.fields[0].x=520;selected=null;mount(`<main class="home"><div class="hero"><p class="eyebrow"><span class="small-line"></span> MAKE SPACE FOR WONDER</p><h1>A little gravity.<br><em>Infinite</em><br>possibility.</h1><p class="hero-copy">You don’t control the stars.<br>You control the forces that move them.</p><div class="hero-actions">${button('arrow',progress().done>=progress().total?'Journey complete · Replay':progress().done||universeProgress().started?'Continue journey':'Play ORBIT','primary','data-action="begin"')}${button('orbit','Chapter map','text-button','data-action="campaign"')}${button('orbit','Playground','text-button','data-action="sandbox"')}</div><div class="hero-meta"><span>${CHAPTER_COUNT} connected chapters</span><b>·</b><span>Endless ways to play</span></div></div><div class="home-universe">${canvases()}<div class="universe-label"><span class="live-dot"></span> A SMALL UNIVERSE, WAITING FOR YOU</div><div class="diagram-label label-one"><span>01</span> ATTRACTION</div><div class="diagram-label label-two"><span>∞</span> POSSIBILITY</div><div class="art-caption">EVERYTHING IS CONNECTED.<br>CHANGE ONE THING.</div></div><footer class="home-footer"><span>OBSERVE <b>→</b> INFLUENCE <b>→</b> DISCOVER</span><span>Made of motion. Guided by you.</span><span class="version">ORBIT / EXPERIMENTAL V.01</span></footer></main>`);initRenderer();}
 function unlocked(i){return i===0||saved.completed.includes(i-1)||saved.completed.includes(i);}
-function begin(){const p=progress();if(p.route==='life')openLife();else if(p.route==='creation')openUniverse();else start(p.nextLesson??0);}
+function begin(){const p=progress();if(p.done>=p.total){campaign();return;}if(p.route==='life')openLife();else if(p.route==='creation')openUniverse();else start(p.nextLesson??0);}
 function campaign(){screen='campaign';const s=skyState(skyInput());mount(chapterMap(levels,progress(),icon,saved.stars,{found:s.found,total:s.discoveries.length,lit:s.lit}));}
 function skyInput(){
   const p=progress();let creationFound=[],worlds=[];
@@ -64,6 +64,8 @@ function skyInput(){
   try{worlds=new LifeLibrary().entries.flatMap(e=>[e.world,...(e.branches||[]).map(b=>b.world)]);}catch{}
   return {completed:saved.completed,stars:saved.stars,creationDone:p.creationDone,lifeCompleted:p.lifeCompleted||[],creationFound,worlds};
 }
+// The end of the last life chapter: celebrate the whole journey and point to what is left to do.
+function finale(){const s=skyState(skyInput()),t=totals(saved.stars,levels.length);modal(`<div class="result-orbit">${icon('orbit')}</div><p class="eyebrow">Journey complete</p><h2>From one pull to a living world.</h2><p>You finished all 29 chapters: gravity, a star system of your own, and the life that grew on it.</p><div class="result-stats"><div><span>Orbit stars</span><strong>${t.got} <small>/ ${t.max}</small></strong></div><div><span>Discoveries</span><strong>${s.found} <small>/ ${s.discoveries.length}</small></strong></div></div><p class="dialog-note">There is more to find: replay chapters for missing stars, look for new discoveries in Your sky, or try today’s challenge in the Playground.</p><div class="modal-actions">${button('star','Open your sky','primary','data-action="sky"')}${button('orbit','Playground','quiet','data-action="sandbox"')}${button('back','Chapter map','quiet','data-action="close"')}</div>`,'result-modal finale-modal');}
 function sky(){
   const p=progress(),s=skyState(skyInput()),names=[...levels.map(l=>l.name)];
   modal(`<p class="eyebrow">YOUR SKY · ${s.lit} / ${s.chapters.length} STARS LIT</p><h2>Every chapter <em>leaves a light.</em></h2><p>Finished chapters light a star. Discoveries are optional things to try along the way. Nothing here is required.</p>${skySvg(s,names,p.done<p.total?p.nextChapter:null)}<div class="sky-groups">${SKY_GROUPS.map(g=>{const list=s.discoveries.filter(d=>d.group===g.id);return `<section><h3>${g.name}<small>${g.chapters} · ${list.filter(d=>d.found).length} / ${list.length} discoveries</small></h3><ul class="sky-discoveries">${list.map(d=>`<li class="${d.found?'found':''}"><span aria-hidden="true">${d.found?'✧':'◇'}</span><div><strong>${d.name}</strong><small>${d.found?'Discovered':d.hint}</small></div></li>`).join('')}</ul></section>`;}).join('')}</div>${button('check','Back to the chapters','primary','data-action="close"')}`,'sky-modal');
@@ -93,10 +95,12 @@ function installLesson(){
   const index=sim.index;
   if(index>=0){
     $('#arena').classList.add('has-lesson');
-    $('#arena').insertAdjacentHTML('beforeend','<div class="touch-coach" id="touch-coach"><span id="lesson-title"></span><strong id="lesson-coach"></strong><div id="lesson-steps"></div></div>');
-    $('#instruction').insertAdjacentHTML('afterend',button('attract',index===1?'Center well':'Place on target','genesis-guide','data-action="place-target"'));
-    const help=$('[data-action="hint"]');help.dataset.action='lesson';help.innerHTML=icon('help')+'<span>Learn this tool</span>';
+    $('#arena').insertAdjacentHTML('beforeend','<div class="touch-coach" id="touch-coach" role="status" aria-live="polite"><div class="coach-head"><span id="lesson-title"></span><div id="lesson-steps"></div></div><strong id="lesson-coach"></strong></div>');
+    $('#instruction').insertAdjacentHTML('afterend',button('attract',index===1?'Center well':'Place it for me','genesis-guide','data-action="place-target"'));
+    const help=$('[data-action="hint"]');help.dataset.action='lesson';help.innerHTML=icon('help')+'<span>How it works</span>';
   }
+  // The first two chapters teach one idea each; counters they do not use would only distract.
+  $('.telemetry').hidden=index===0||index===1;
   for(const b of document.querySelectorAll('[data-tool]')){const allowed=sim.sandbox||sim.level.tools.includes(b.dataset.tool);b.hidden=!allowed;b.disabled=!allowed;}
   $('.inspector').hidden=index===0;
   $('.dock').classList.toggle('first-lesson',index===0);
@@ -185,7 +189,7 @@ function restart(){if(sim.time>0||sim.status!=='ready')attempt.first=false;celeb
 function run(){
   if(sim.status==='won'||sim.status==='failed'){restart();return;}
   if(sim.status==='running'){sim.status='paused';}
-  else{if(!sim.sources.length&&!sim.sandbox){toast('Place a field first. Tap the gold marker or Place on target.');return;}sim.status='running';sim.recovered=false;}
+  else{if(!sim.sources.length&&!sim.sandbox){toast('First tap the gold circle to place a well.');return;}sim.status='running';sim.recovered=false;}
   accumulator=0;updateHUD();
 }
 function updateHUD(){
@@ -198,13 +202,21 @@ function updateHUD(){
   $('#time').textContent=!sandbox&&!timed?'∞':`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;$('#time-label').textContent=sandbox?'SIM TIME':timed?'TIME LEFT':'NO LIMIT';
   const dailyDone=sandbox&&saved.daily.last===daily?.key;
   $('#progress-fill').style.width=clamp((sandbox?(dailyDone?1:dailyHeld/daily.hold):sim.progress)*100,0,100)+'%';
-  $('#progress-text').textContent=sandbox?(dailyDone?`DONE TODAY ✓ · ${currentStreak(saved.daily,daily.key)}-DAY STREAK`:`${dailyHeld.toFixed(1)} / ${daily.hold}s · STREAK ${currentStreak(saved.daily,daily.key)}`):sim.level.kind==='orbit'?`${sim.stable} / ${sim.particles.length} BALANCED · ${sim.held.toFixed(1)} / ${sim.level.hold}s`:sim.level.kind==='delivery'?`${sim.collected} / ${sim.level.required} RECEIVED`:`${sim.status==='won'?'PARTICLE RELEASED':'REACH THE GOLDEN GATE'}`;
+  $('#progress-text').textContent=sandbox?(dailyDone?`DONE TODAY ✓ · ${currentStreak(saved.daily,daily.key)}-DAY STREAK`:`${dailyHeld.toFixed(1)} / ${daily.hold}s · STREAK ${currentStreak(saved.daily,daily.key)}`):sim.level.kind==='orbit'?`${sim.stable} / ${sim.particles.length} circling · ${sim.held.toFixed(1)} / ${sim.level.hold}s`:sim.level.kind==='delivery'?`${sim.collected} / ${sim.level.required} collected`:`${sim.status==='won'?'Star released':'Reach the gold gate'}`;
   $('#sim-state').textContent=running?'SIMULATION LIVE':ready?'COMPOSE YOUR SYSTEM':sim.status==='paused'?'PAUSED':sim.status==='won'?'HARMONY ACHIEVED':'TRY ANOTHER APPROACH';
   if($('#touch-coach')){
     const lesson=lessonState(sim);
-    $('#lesson-title').textContent=lesson.title+(sim.level.practice?' · NO TIMER':'');$('#lesson-coach').textContent=lesson.instruction;
-    const steps=lesson.steps.map((label,i)=>`<span class="${lesson.done[i]?'done':lesson.active===i?'current':''}">${lesson.done[i]?'✓':i+1} ${label}</span>`).join('');
-    if($('#lesson-steps').innerHTML!==steps)$('#lesson-steps').innerHTML=steps;
+    if(lesson.spot==='repel'&&tool==='repel'){lesson.instruction='Repel is ready. Now tap the gold circle.';lesson.spot=null;}
+    const won=sim.status==='won',title=won?`All ${lesson.steps.length} steps done`:`Step ${lesson.active+1} of ${lesson.steps.length} · ${lesson.steps[lesson.active]}`;
+    if($('#lesson-title').textContent!==title)$('#lesson-title').textContent=title;
+    if($('#lesson-coach').textContent!==lesson.instruction)$('#lesson-coach').textContent=lesson.instruction;
+    const steps=lesson.steps.map((label,i)=>`<i class="${lesson.done[i]?'done':lesson.active===i?'current':''}"></i>`).join('');
+    if($('#lesson-steps').innerHTML!==steps){$('#lesson-steps').innerHTML=steps;$('#lesson-steps').setAttribute('aria-label',lesson.steps.map((l,i)=>`${l}${lesson.done[i]?' (done)':''}`).join(', '));}
+    // Outline the one control the player needs next.
+    const target={run:'[data-action="run"]',restart:'[data-action="restart"]',repel:'[data-tool="repel"]','place-target':'[data-action="place-target"]','strength-up':'[data-action="strength-up"]','strength-down':'[data-action="strength-down"]'}[lesson.spot];
+    const spot=target?$(target):null;
+    for(const el of document.querySelectorAll('.coach-spot'))if(el!==spot)el.classList.remove('coach-spot');
+    if(spot&&!spot.hidden)spot.classList.add('coach-spot');
   }
   $('#paused-pill').hidden=sim.status!=='paused';
   const b=$('[data-action="run"]'),runLabel=running?'Pause':ready?'Run simulation':sim.status==='paused'?'Resume':'Reset attempt';b.innerHTML=icon(running?'pause':'play')+`<span>${runLabel}</span>`;b.setAttribute('aria-label',runLabel);
@@ -226,7 +238,7 @@ function result(){
   const won=sim.status==='won',i=sim.index;
   let stars=null;const before=motionSnapshot();
   if(won){if(!saved.completed.includes(i))saved.completed.push(i);stars=recordStars(i,attempt);save();}
-  const titles=['Your first orbit!','You balanced the pull!','Receiver powered!','Your particle is free!','Ready to fly.'];
+  const titles=['Your first orbit!','You balanced the pull!','Receiver powered!','Your star is free!','Ready to fly.'];
   modal(`<div class="result-orbit ${won?'':'failed-orbit'}">${icon(won?'orbit':'reset')}</div><p class="eyebrow">${won?'CHAPTER COMPLETE':'A DIFFERENT KIND OF DISCOVERY'}</p><h2>${won?titles[i]:'Try a new path.'}</h2><p>${won?(levels[i].description):(sim.time>=sim.level.time?'The time limit was reached. Reset the particles, then adjust your fields.':'The particle left the system or touched a source. Reset, move the field, and try a new path.')}</p>${won?starPanel(stars)+discoveryNote(before):''}<div class="result-stats"><div><span>SIM TIME</span><strong>${sim.time.toFixed(1)}s</strong></div><div><span>${i<4?'WELLS USED':'ENERGY RESERVED'}</span><strong>${i<4?sim.fields.length:`${Math.round(sim.spent)} <small>/ ${sim.level.budget}</small>`}</strong></div></div><div class="modal-actions">${won?button('arrow',i<levels.length-1?'Next chapter':'Create your first star','primary',`data-action="${i<levels.length-1?'next':'universe'}"`):button('reset','Reset & adjust','primary','data-action="restart"')}${button(won?'back':'help',won?'Chapter map':'Review this lesson','quiet',`data-action="${won?'campaign':'lesson'}"`)}</div>`,'result-modal');
 }
 function recordStars(index,attemptResult){
@@ -295,7 +307,7 @@ function frame(timestamp){
     else if(sim.stable>0&&timestamp-lastTone>2700){sound.tone('orbit');lastTone=timestamp;}
   }
   if(celebrate&&performance.now()-celebrate.start>celebrate.duration)celebrate=null;
-  if(renderer)renderer.draw(sim,{home:screen==='home',fields:showFields,prediction,selected,hint:hint||(screen==='game'&&!!coachIssue(sim)),reduced:saved.reduced,celebrate});
+  if(renderer)renderer.draw(sim,{home:screen==='home',fields:showFields,prediction,selected,hint:hint||(screen==='game'&&!!coachIssue(sim)),reduced:saved.reduced,celebrate,strengthLabel:!(screen==='game'&&sim.index===0)});
   if(universeView)universeView.tick(dt);
   if(flightView)flightView.tick(dt);
   if(lifeView)lifeView.tick(dt);
