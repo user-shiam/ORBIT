@@ -5,6 +5,7 @@ import {UniverseLibrary} from './universe-library.js';
 import {Renderer} from './renderer.js';
 import {STEP} from './physics.js';
 import {DISCOVERIES} from './discoveries.js';
+import {savePostcard} from './postcard.js';
 import {lifeContextFor} from './life-context.js';
 let library;
 export function universeProgress(){
@@ -109,9 +110,10 @@ export class GenesisView{
       this.pause();this.modal(`<p class="eyebrow">SHAPE YOUR UNIVERSE</p><h2>A little intervention.</h2><p>Pull or Push while touching space. After you lift your finger, those fields fade in three simulation seconds. Paint lasts eight. Fields spend Intervention while active; natural gravity is free. Impulse lets you drag a planet or comet and preview its new trajectory.</p><div class="force-choices">${['inspect','attract','repel','impulse','vortex','paint'].map(t=>ub('tool-'+t,t[0].toUpperCase()+t.slice(1),'quiet')).join('')}</div>`);return;
     }
     else if(action.startsWith('tool-')){this.cancelGesture();this.tool=action.slice(5);this.speed=1;this.closeModal();if(this.tool!=='inspect')this.toast(this.tool==='impulse'?'Drag a planet sideways, then let go.':'Touch space to use '+this.tool+'.');}
+    else if(action==='postcard'){this.closeModal();requestAnimationFrame(()=>savePostcard([this.$('#genesis-particles'),this.$('#genesis-overlay')],g,{starName:STAR_TYPES[g.starType]?.name||''}).then(ok=>this.toast(ok?'Postcard saved to your downloads.':'This browser could not create the image.')).catch(()=>this.toast('This browser could not create the image.')));return;}
     else if(action==='zoom-in')this.zoom(.75);else if(action==='zoom-out')this.zoom(1.3);else if(action==='system-view')this.setCamera(640);
     else if(action==='map'){
-      this.pause();this.modal(`<p class="eyebrow">YOUR LOCAL UNIVERSE · ${library.systems.length}/8 SYSTEMS</p><h2>Small worlds, kept.</h2><div class="system-list">${library.systems.map(s=>ub('load-'+s.id,`${esc(s.snapshot.name)}<small>${esc(STAR_TYPES[s.snapshot.starType].name)} · ${s.snapshot.planets.length} planets${s.snapshot.completed?' · Complete':''}</small>`)).join('')}</div>${ub('new','Create another system','primary')}`);return;
+      this.pause();this.modal(`<p class="eyebrow">YOUR LOCAL UNIVERSE · ${library.systems.length}/8 SYSTEMS</p><h2>Small worlds, kept.</h2><div class="system-list">${library.systems.map(s=>ub('load-'+s.id,`${esc(s.snapshot.name)}<small>${esc(STAR_TYPES[s.snapshot.starType].name)} · ${s.snapshot.planets.length} planets${s.snapshot.completed?' · Complete':''}</small>`)).join('')}</div><div class="modal-actions">${ub('new','Create another system','primary')}${g.core.mass>0?ub('postcard','Save a postcard','quiet postcard-button'):''}</div>`);return;
     }
     else if(action.startsWith('load-')){library.save(g);const next=library.select(action.slice(5));if(next){this.model=next;this.seen=new Set(next.discovered);this.blueprint='recommended';this.savedAt=next.time;this.selected='star';this.tool=next.mature?'inspect':'attract';this.speed=1;this.setCamera(640);this.closeModal();}}
     else if(action==='new'){
@@ -139,7 +141,7 @@ export class GenesisView{
   }
   journal(){
     this.pause();const g=this.model;g.recordDiscoveries();library.save(g);
-    this.modal(`<p class="eyebrow">FIELD NOTES · ${g.discovered.length} / ${DISCOVERIES.length}</p><h2>A universe of firsts.</h2><p>Optional discoveries, kept with this system. Follow a clue, try something different, and make this universe your own. No countdown.</p><div class="discovery-list">${DISCOVERIES.map(d=>`<article class="discovery ${g.discovered.includes(d.id)?'found':''}"><span aria-hidden="true">${g.discovered.includes(d.id)?'✧':'◇'}</span><div><strong>${d.name}</strong><p>${d.hint}</p><small>${g.discovered.includes(d.id)?'DISCOVERED':'TRY THIS'}</small></div></article>`).join('')}</div><div class="modal-actions">${ub('inspect','Meet your worlds','primary')}${ub('help','How to play','quiet')}</div>`);
+    this.modal(`<p class="eyebrow">FIELD NOTES · ${g.discovered.length} / ${DISCOVERIES.length}</p><h2>A universe of firsts.</h2><p>Optional discoveries, kept with this system. Follow a clue, try something different, and make this universe your own. No countdown.</p><div class="discovery-list">${DISCOVERIES.map(d=>`<article class="discovery ${g.discovered.includes(d.id)?'found':''}"><span aria-hidden="true">${g.discovered.includes(d.id)?'✧':'◇'}</span><div><strong>${d.name}</strong><p>${d.hint}</p><small>${g.discovered.includes(d.id)?'DISCOVERED':'TRY THIS'}</small></div></article>`).join('')}</div><div class="modal-actions">${ub('inspect','Meet your worlds','primary')}${g.core.mass>0?ub('postcard','Save a postcard','quiet postcard-button'):''}${ub('help','How to play','quiet')}</div>`);
   }
   tick(dt){
     const g=this.model;

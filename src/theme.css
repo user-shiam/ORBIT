@@ -1,0 +1,121 @@
+/* ORBIT visual theme: one sans type family, deep night-blue panels with hairline borders,
+   rounded touch targets and a warm gold primary action. Loaded last so it restyles every screen
+   without changing layout or game code. */
+:root{
+  --bg:#03050c;--panel:#0a0d1d;--panel-2:#0e1226;--text:#eef0ff;--muted:#a6aecb;
+  --cyan:#a6e2d2;--gold:#f0c97e;--coral:#f99580;--line:rgba(160,180,255,.17);--line-strong:rgba(160,180,255,.3);
+  --gold-fill:#362d22;--gold-line:rgba(255,214,120,.42);
+  --radius-card:18px;--radius-button:14px;
+  font-family:"Outfit","Nunito","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Roboto",sans-serif;
+  background:var(--bg);color:var(--text)
+}
+body{background:radial-gradient(ellipse at 50% 18%,#101634 0,transparent 62%),var(--bg)}
+@media (orientation:portrait),(min-width:901px){
+  body{background:radial-gradient(ellipse at 50% 30%,#0d1330,#010207 72%)}
+  #app{background:var(--bg)}
+}
+
+/* Type: one family, no tiny spaced capitals. */
+h1,h2,h3,.hero h1,.mission-name h1,.level-card h2,dialog h2,.experiment-number,.world-list button,.civic-values dd{font-family:inherit!important}
+h1,h2,h3{font-weight:650!important;letter-spacing:-.02em!important}
+.hero h1{letter-spacing:-.035em!important;line-height:1.08}
+.hero h1 em,h1 em,h2 em{font-family:inherit!important;font-style:normal;color:var(--cyan)}
+.eyebrow,.micro-label,#lesson-title,.arena-caption,.civic-confidence,.sky-groups h3 small,.strength-label,.level-card .eyebrow,dialog>.eyebrow,.mission-name .eyebrow,.telemetry .micro-label{
+  font-size:max(11px,var(--text-floor,0px))!important;letter-spacing:.02em!important;font-weight:550
+}
+.eyebrow{color:var(--gold)}
+.micro-label{color:var(--muted)}
+.experiment-number{color:var(--gold);font-weight:300!important;border-right-color:var(--line)}
+.telemetry strong{font-weight:600}
+.hero-copy,dialog>p:not(.eyebrow){color:var(--muted)}
+#life-science,.flight-science{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+
+/* Top bar */
+.topbar{border-bottom-color:transparent}
+.brand>span{font-weight:600;letter-spacing:.32em}
+.icon-button,.topbar .icon-button,.topbar .quiet{border-radius:999px}
+.topbar .icon-button,.topbar .quiet,.modal-close{
+  width:40px;height:40px;min-width:40px;background:rgba(18,22,38,.92);border:1px solid rgba(255,255,255,.13);color:var(--text)
+}
+.topbar nav{gap:6px!important}
+.icon-button:hover:not(:disabled),.topbar .quiet:hover:not(:disabled){background:#1a2040;border-color:var(--line-strong)}
+
+/* Buttons */
+.primary,.genesis-primary,.hero-actions .primary{
+  background:var(--gold-fill);color:#fff6e2;border:1px solid var(--gold-line);border-radius:var(--radius-button)!important;font-weight:600;letter-spacing:.01em
+}
+.primary:hover:not(:disabled){background:#46392a;color:#fff}
+.primary svg{color:var(--gold)}
+.run-button{border-radius:999px!important}
+.tool,.life-screen button,.life-modal-options button,.life-modal [data-life-action],.life-next-entry,.universe-map,.star-preset,.universe-tools button,
+.force-choices button,.system-list button,.blueprint-toggle,.blueprint-options button,.orbit-options button,.world-extras button,.world-list button,
+.orbit-tuning .speed-adjust,.release-observe,.direct-tools button,.flight-launch .launch-step,.launch-direction,.flight-actions button,.flight-tag button,
+.strength-step,.sky-button,.genesis-guide,.side-note .hint-link,.setting-row button,.civic-options button{
+  border-radius:var(--radius-button)!important;border-color:var(--line);background-color:rgba(18,22,40,.72)
+}
+.life-screen button{background:rgba(18,22,40,.72)}
+.tool.active{background:rgba(166,226,210,.12)!important;border-color:rgba(166,226,210,.6)!important;color:var(--cyan)}
+.tool[data-tool="repel"].active{background:rgba(249,149,128,.12)!important;border-color:rgba(249,149,128,.6)!important}
+.segmented{border-radius:999px;border-color:var(--line);background:rgba(18,22,40,.72)}
+.genesis-camera button,.flight-speed,.flight-arena .science-control{border-radius:999px!important;background:rgba(18,22,38,.92)!important;border-color:rgba(255,255,255,.13)!important}
+.sky-button,.launch-direction,.blueprint-toggle{background:rgba(255,206,120,.08)!important;border-color:var(--gold-line)!important}
+.star-goals b{border-radius:999px;padding:2px 8px;letter-spacing:.02em}
+.text-button svg{color:var(--gold)}
+
+/* Cards and panels */
+dialog{
+  background:rgba(10,13,29,.97);border:1px solid var(--gold-line);border-radius:22px;box-shadow:0 10px 50px rgba(0,0,0,.65)
+}
+dialog::backdrop{background:rgba(1,2,8,.72);backdrop-filter:blur(6px)}
+.level-card,.genesis-quest,.life-world,.life-coach,.life-advanced,.life-families,.life-community-cards article,.civic-reports li,.civic-values div,
+.discovery,.sky-discoveries li,.discovery-note,#life-prediction,#life-societies,.life-warning,.life-landscape{border-radius:var(--radius-card)!important}
+.level-card{background:linear-gradient(160deg,rgba(24,30,60,.75),rgba(8,10,24,.9));border-color:var(--line)}
+.level-card:hover:not(:disabled){background:linear-gradient(160deg,rgba(32,40,80,.8),rgba(10,13,30,.92));border-color:var(--line-strong)}
+.genesis-quest,.life-coach{background:rgba(10,13,30,.78);border-color:var(--line)}
+.life-world{background:radial-gradient(ellipse at 50% 30%,rgba(40,60,110,.18),transparent 65%),#04060f}
+#life-science{background:#0b0f22}
+.life-families,#life-societies{background:rgba(255,206,120,.06)}
+.body-name{background:#0b0f22;border-color:var(--line-strong);border-radius:12px}
+#toast{background:rgba(14,18,38,.96);color:var(--text);border-color:var(--line-strong);border-radius:999px;padding:12px 22px}
+.civic-values dd{font-size:15px;font-weight:600}
+
+/* Play fields: a dark tank with a hairline edge. */
+.arena,.genesis-arena,.flight-arena,.sky-map{
+  border-radius:20px!important;border:1px solid rgba(190,225,255,.12)!important;
+  background:radial-gradient(ellipse at 50% 48%,rgba(30,46,96,.22),transparent 68%),#020309!important
+}
+.arena-caption{color:var(--gold)}
+.paused-pill{border-radius:999px;background:rgba(10,13,29,.9);border:1px solid var(--line)}
+
+/* Range slider */
+.slider-row input::-webkit-slider-runnable-track{background:#2a3358!important}
+.slider-row input::-moz-range-track{background:#2a3358!important}
+.slider-row input::-webkit-slider-thumb{background:var(--gold)!important;box-shadow:0 0 0 5px rgba(255,206,120,.15)!important}
+.slider-row input::-moz-range-thumb{background:var(--gold)!important}
+/* Labels written in capitals read as sentence case, like the rest of the interface. */
+.eyebrow,.micro-label,#lesson-title,.arena-caption,dialog>.eyebrow,.telemetry .micro-label,.telemetry span,.objective-progress>span:last-child,.civic-confidence,.sky-groups h3 small,.strength-label,.flight-heading .eyebrow,.life-families h3{text-transform:lowercase!important}
+.eyebrow::first-letter,.micro-label::first-letter,#lesson-title::first-letter,.arena-caption::first-letter,.telemetry span::first-letter,.objective-progress>span:last-child::first-letter,.civic-confidence::first-letter,.sky-groups h3 small::first-letter,.strength-label::first-letter,.life-families h3::first-letter{text-transform:uppercase}
+.telemetry span,.civic-confidence,.sky-groups h3 small{display:inline-block}
+.side-note .hint-link{background:none!important;border:0!important;padding:5px 4px!important}
+.telemetry strong,.telemetry small,.mini-tag,.progress-text,.sim-state,.strength-value,.body-count,.speed-button,.arena-coords,.paused-pill,.interaction-tip,.brand-sub{font-family:inherit!important;font-variant-numeric:tabular-nums}
+.paused-pill,.interaction-tip,.sim-state,.body-count,.mini-tag,.progress-text{text-transform:lowercase!important;letter-spacing:.02em!important}
+.paused-pill::first-letter,.interaction-tip::first-letter,.sim-state::first-letter,.body-count::first-letter,.mini-tag::first-letter{text-transform:uppercase}
+.sim-state,.body-count,.interaction-tip{display:inline-block}
+.campaign-progress>span:first-child,.chapter-act>span:first-child,.card-head>span:first-child{display:inline-block;text-transform:lowercase;letter-spacing:.02em!important;font-size:max(11px,var(--text-floor,0px))}
+.campaign-progress>span:first-child::first-letter,.chapter-act>span:first-child::first-letter,.card-head>span:first-child::first-letter{text-transform:uppercase}
+#app :not(kbd):not(code):not(pre):not(#life-science):not(.flight-science),dialog :not(kbd):not(code):not(pre):not(#life-science){font-family:inherit!important}
+.life-screen .primary,.life-main-action,.genesis-primary{background:var(--gold-fill)!important;color:#fff6e2!important;border:1px solid var(--gold-line)!important;font-weight:600}
+span.eyebrow{display:inline-block}
+.life-world-top small{display:inline-block;text-transform:lowercase;letter-spacing:.02em;font-size:max(11px,var(--text-floor,0px))}
+.life-world-top small::first-letter{text-transform:uppercase}
+.discovery-note{margin-bottom:18px!important}
+#genesis-chapter,.intervention-meter>span:first-child,#formation-caption,#flight-chapter,.flight-heading>span:first-child{display:inline-block;text-transform:lowercase;letter-spacing:.02em}
+#genesis-chapter::first-letter,.intervention-meter>span:first-child::first-letter,#formation-caption::first-letter,#flight-chapter::first-letter,.flight-heading>span:first-child::first-letter{text-transform:uppercase}
+/* Readable minimum text size: Standard is now 11px; Large and Largest step up from there. */
+:root{--text-floor:11px}
+:root.text-large,.text-large{--text-floor:12.5px}
+:root.text-largest,.text-largest{--text-floor:14px}
+.mini-tag,.progress-text,.telemetry small,.strength-goal,.flight-launch span,.lesson-steps span,.card-status{font-size:max(11px,var(--text-floor))!important}
+.strength-goal,.flight-launch div>span:first-child{display:inline-block;text-transform:lowercase;letter-spacing:.02em}
+.strength-goal::first-letter,.flight-launch div>span:first-child::first-letter{text-transform:uppercase}
+.brand{min-height:40px}.home-footer .quiet,.campaign .quiet,.quiet{min-height:40px}

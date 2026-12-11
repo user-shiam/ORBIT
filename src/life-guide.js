@@ -6,6 +6,7 @@ export function lifeGuide(g,selected=0,destination=null){
   const watch=(text='Let time pass and watch the world change.',progress=0)=>step('Watch what happens',text,'watch',null,progress);
   const total=(r,h=0)=>g.total(r,h);
   if(g.won)return step(g.mission===11?'Finish journey':'Next chapter','You did it. Continue when you are ready.','next',null,1);
+  if(g.decision)return step('Choose what happens','Your communities face a decision. Read the reports, then choose.','decide',null,.5);
   if(g.warning&&g.awaitingEvent!==null)return step('Continue','The environment is about to change. Continue when you are ready.','watch');
   if(g.warning&&g.transit&&g.warning.includes('unsafe'))return step('Fix the orbits','The destination needs a safe orbit. Open your system and Stabilize it.','orbits');
   if(g.mission===0){
