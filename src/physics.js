@@ -32,6 +32,21 @@ export function orbitState(p, source, radius, tolerance = .2, radialRange = [.7,
   return energy < 0 && eccentricity < tolerance && r > radius * radialRange[0] && r < radius * radialRange[1];
 }
 
+// Explains why orbitState is false. Diagnostic only: it never changes success criteria.
+export function orbitIssue(p, source, radius, tolerance = .2, radialRange = [.7,1.35]) {
+  if (!source || source.mu <= 0) return 'unbound';
+  const dx = p.x - source.x, dy = p.y - source.y;
+  const r = Math.hypot(dx, dy), v2 = p.vx ** 2 + p.vy ** 2;
+  const energy = v2 / 2 - source.mu / Math.max(r, 1);
+  if (energy >= 0) return 'unbound';
+  const h = dx * p.vy - dy * p.vx;
+  const eccentricity = Math.sqrt(Math.max(0, 1 + 2 * energy * h * h / source.mu ** 2));
+  if (eccentricity >= tolerance) return 'stretched';
+  if (r <= radius * radialRange[0]) return 'close';
+  if (r >= radius * radialRange[1]) return 'far';
+  return null;
+}
+
 function orbiter(cx, cy, r, angle, mass = 1, group = 0) {
   const speed = Math.sqrt(MU * mass * r * r / (r * r + SOFT * SOFT) ** 1.5);
   return { x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r,
@@ -83,7 +98,7 @@ export class Simulation {
     this.fields = []; this.particles = this.sandbox ? [orbiter(500,320,150,0),orbiter(500,320,220,2)] : this.level.particles();
     if (this.sandbox) this.fields.push({id:1,x:500,y:320,type:'attract',strength:100,mu:MU});
     this.nextId = 2; this.time = 0; this.held = 0; this.collected = 0; this.lost = 0;this.recoveries=0;this.recovered=false;
-    this.spawnClock = 0; this.status = 'ready'; this.progress = 0; this.stable = 0; this.event = null;
+    this.spawnClock = 0; this.status = 'ready'; this.progress = 0; this.stable = 0; this.event = null; this.unsettled = 0; this.issue = null;
     for(const f of this.level.initialFields||[])this.addField(f.x,f.y,f.type,f.strength);
   }
   get sources() { return [...(this.level.fixed || []), ...this.fields]; }
@@ -139,8 +154,12 @@ export class Simulation {
         const primary = this.fields.filter(f=>f.mu>0).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
         const range=this.level.strengthGoal;
         const tuned=!range||(primary&&primary.strength>=range[0]&&primary.strength<=range[1]);
+        p.primary = primary || null;
+        p.issue = !p.alive ? null : !tuned ? 'strength' : orbitIssue(p,primary,p.radius,this.level.tolerance,this.level.radialRange);
         if (p.alive && tuned && orbitState(p,primary,p.radius,this.level.tolerance,this.level.radialRange)) good++;
       }
+      this.unsettled = good === this.particles.length ? 0 : this.unsettled + dt;
+      this.issue = this.particles.find(p=>p.issue)?.issue || null;
       this.stable = good;
       this.held = good === this.particles.length ? this.held + dt : 0;
       this.progress = this.held / this.level.hold;
