@@ -80,7 +80,7 @@ export class Renderer {
       c.restore();
     }
   }
-  draw(sim,{fields=true,prediction=true,selected=null,hint=false,home=false,reduced=false,impulsePreview=null,lab=false,ghostMarker=null,celebrate=null}={}) {
+  draw(sim,{fields=true,prediction=true,selected=null,hint=false,home=false,reduced=false,impulsePreview=null,lab=false,ghostMarker=null,celebrate=null,strengthLabel=true}={}) {
     this.phase+=reduced?0:.008;
     const c=this.ctx,dpr=this.dpr;
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.overlay.width,this.overlay.height);
@@ -109,7 +109,12 @@ export class Renderer {
     if(!home)this.orbitGuide(c,sim);
     if(!home&&sim.dailyZone){const z=sim.dailyZone;c.save();c.setLineDash([4/this.scale,7/this.scale]);this.circle(c,z.x,z.y,z.r,'rgba(229,199,139,.45)',1.2/this.scale);c.restore();}
     if(!home && (sim.status==='ready'||hint)) {
-      for(const center of sim.level.centers){c.setLineDash([3,8]);this.circle(c,center.x,center.y,28,'rgba(229,199,139,.65)',sim.index===0?2.5:1);c.setLineDash([]);if(sim.index===0&&!sim.fields.length)this.circle(c,center.x,center.y,44+Math.sin(this.phase*3)*6,'rgba(166,226,210,.32)',2);c.strokeStyle='#c8ad77';c.lineWidth=1;c.beginPath();c.moveTo(center.x-5,center.y);c.lineTo(center.x+5,center.y);c.moveTo(center.x,center.y-5);c.lineTo(center.x,center.y+5);c.stroke();}
+      for(const center of sim.level.centers){
+        // An empty target glows gold so the tutorial's "gold circle" is easy to find.
+        const empty=!sim.sandbox&&sim.index<5&&!sim.fields.some(f=>Math.hypot(f.x-center.x,f.y-center.y)<=45);
+        const tr=empty?Math.max(28,20/this.scale):28;
+        if(empty){c.fillStyle='rgba(240,201,126,.16)';c.beginPath();c.arc(center.x,center.y,tr,0,Math.PI*2);c.fill();this.circle(c,center.x,center.y,tr+(reduced?9:(8+Math.sin(this.phase*3)*4))/this.scale,'rgba(240,201,126,.45)',2/this.scale);}
+        c.setLineDash([3,8]);this.circle(c,center.x,center.y,tr,empty?'rgba(240,201,126,.95)':'rgba(229,199,139,.65)',empty||sim.index===0?2.5:1);c.setLineDash([]);c.strokeStyle='#c8ad77';c.lineWidth=1;c.beginPath();c.moveTo(center.x-5,center.y);c.lineTo(center.x+5,center.y);c.moveTo(center.x,center.y-5);c.lineTo(center.x,center.y+5);c.stroke();}
     }
     const receiver=sim.level.receiver;
     if(receiver){
@@ -161,7 +166,7 @@ export class Renderer {
       // Shape cue as well as colour: pull wells carry a plus, push wells a minus and dashed rings.
       if(source.type!=='star'){const g=Math.max(5,5/this.scale);c.strokeStyle=color;c.lineWidth=Math.max(1.5,1.5/this.scale);c.beginPath();const bar=this.portrait?[0,g]:[g,0];c.moveTo(x-bar[0],y-bar[1]);c.lineTo(x+bar[0],y+bar[1]);if(!repel){c.moveTo(x-bar[1],y-bar[0]);c.lineTo(x+bar[1],y+bar[0]);}c.stroke();}
       if(fields){if(repel)c.setLineDash([6,6]);for(const r of [45,80,120])this.circle(c,x,y,r,color+(r===45?'18':'0b'));c.setLineDash([]);}
-      if(source.id===selected){c.setLineDash([3,4]);this.circle(c,x,y,31,'#eef5ef',1);c.setLineDash([]);c.font=`${Math.max(10,9/this.scale)}px monospace`;c.textAlign='center';c.fillStyle='#d8e6e2';this.text(c,`${Math.round(source.strength)}%`,this.portrait?x+53:x,this.portrait?y:y+48);}
+      if(source.id===selected&&strengthLabel){c.setLineDash([3,4]);this.circle(c,x,y,31,'#eef5ef',1);c.setLineDash([]);c.font=`${Math.max(10,9/this.scale)}px monospace`;c.textAlign='center';c.fillStyle='#d8e6e2';this.text(c,`${Math.round(source.strength)}%`,this.portrait?x+53:x,this.portrait?y:y+48);}
     }
     if(sim.genesis)this.celestials(c,sim,selected);
     if(!home){this.holdRings(c,sim);this.burst(c,sim,celebrate,reduced);}
