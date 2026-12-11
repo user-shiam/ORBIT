@@ -40,7 +40,7 @@ export class LifeView{
     else if(a==='advance'){this.running=false;this.advance(10);return;}
     else if(a==='jump'){this.closeModal();this.running=false;this.advance(100);return;}
     else if(a==='rewind'){this.running=false;const prior=this.library.rewind(g);if(prior){this.model=prior;this.reported=prior.won;this.notice='Restored checkpoint. Your other history is saved as a branch.';}}
-    else if(a==='next'){if(!g.won)return;this.running=false;this.clock=0;if(g.mission<11){this.model=this.library.open(g.context,g.mission+1);this.reported=false;this.science=false;this.selected=0;this.scene.zoom=1;this.$('[data-life-action="focus"]').textContent='Closer view';this.advanced.open=false;this.guidedRun=false;this.notice='A new authored challenge on your world. Earlier histories stay in the branch archive.';}else{this.onMap();return;}}
+    else if(a==='next'){if(!g.won)return;this.running=false;this.clock=0;if(g.mission<11){this.model=this.library.open(g.context,g.mission+1);this.reported=false;this.science=false;this.selected=0;this.scene.zoom=1;this.$('[data-life-action="focus"]').textContent='Closer view';this.advanced.open=false;this.guidedRun=false;this.notice='A new authored challenge on your world. Earlier histories stay in the branch archive.';}else{this.onMap(true);return;}}
     else if(a==='retry'){this.closeModal();this.running=false;this.library.checkpoint(g);this.model=new LivingWorld(g.context,g.mission);this.reported=false;this.notice='Experiment restarted. Existing chapter completion is preserved.';}
     else if(a==='society'){this.pause();this.showSocieties();return;}
     else if(a==='decide'){this.pause();this.showDecision();return;}

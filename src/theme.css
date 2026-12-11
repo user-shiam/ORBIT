@@ -119,3 +119,16 @@ span.eyebrow{display:inline-block}
 .strength-goal,.flight-launch div>span:first-child{display:inline-block;text-transform:lowercase;letter-spacing:.02em}
 .strength-goal::first-letter,.flight-launch div>span:first-child::first-letter{text-transform:uppercase}
 .brand{min-height:40px}.home-footer .quiet,.campaign .quiet,.quiet{min-height:40px}
+/* Tutorial: one step card at the top of the play area, and a gold outline on the control to press next. */
+.has-lesson .touch-coach{display:flex!important;flex-direction:column;gap:5px;position:absolute;top:8px;left:8px;right:8px;min-height:0;padding:8px 12px 9px;background:rgba(10,13,29,.9);border:1px solid var(--gold-line);border-radius:14px;text-align:left;pointer-events:none;z-index:3}
+.coach-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#lesson-title{font-size:max(12px,var(--text-floor))!important;color:var(--gold);text-transform:none!important;letter-spacing:0!important;font-weight:600;display:block}
+#lesson-title::first-letter{text-transform:none!important}
+#lesson-coach{font-size:max(14px,var(--text-floor))!important;line-height:1.35;color:var(--text);font-weight:500;min-height:0}
+#lesson-steps{display:flex;gap:4px;flex-shrink:0}
+#lesson-steps i{width:16px;height:4px;border-radius:2px;background:rgba(160,180,255,.22)}
+#lesson-steps i.current{background:var(--gold)}#lesson-steps i.done{background:#7fe3d0}
+.coach-spot{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(240,201,126,.45)!important;animation:coach-spot 1.6s ease-in-out infinite}
+@keyframes coach-spot{50%{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(240,201,126,.7)}}
+.reduce-motion .coach-spot{animation:none}
+@media(prefers-reduced-motion:reduce){.coach-spot{animation:none}}
