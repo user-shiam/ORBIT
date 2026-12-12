@@ -132,3 +132,10 @@ span.eyebrow{display:inline-block}
 @keyframes coach-spot{50%{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(240,201,126,.7)}}
 .reduce-motion .coach-spot{animation:none}
 @media(prefers-reduced-motion:reduce){.coach-spot{animation:none}}
+.hero-how{margin:10px auto 0;max-width:320px;font-size:max(13px,var(--text-floor));line-height:1.45;color:var(--gold)}
+/* Intro chapters hide the single tool button: let Run take the whole row. */
+.dock:has(>.tools[hidden]):has(>.inspector[hidden]){display:flex}.dock:has(>.tools[hidden]):has(>.inspector[hidden]) .transport{flex:1;min-width:0}.dock:has(>.tools[hidden]):has(>.inspector[hidden]) .transport-actions{display:flex;width:100%;gap:10px}.dock:has(>.tools[hidden]):has(>.inspector[hidden]) .run-button{flex:1}
+/* Headset view entry (shown only when the browser offers WebXR). */
+.xr-actions{display:flex;gap:8px;flex-wrap:wrap}.xr-enter{min-height:40px;padding:8px 14px;border-radius:14px;border:1px solid var(--gold-line);background:var(--gold-fill);color:#f6e2b8;font-weight:600}
+.side-note:has(.xr-actions){flex-wrap:wrap}
+.xr-home{margin-top:14px;align-items:center}.xr-home small{flex-basis:100%;color:var(--muted,#a6aecb);font-size:13px}

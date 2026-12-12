@@ -34,7 +34,7 @@ export function lessonState(sim){
   let setup=guidance.ready,instruction=guidance.instruction,spot=guidance.spot||null;
   if(setup){
     const n=sim.particles.length,stars=n>1?'stars':'star';
-    instruction=running?(sim.level.kind==='orbit'?(sim.stable===n?`Steady! Keep watching · ${sim.held.toFixed(1)} of ${sim.level.hold} seconds`:`${sim.stable} of ${n} ${stars} circling steadily…`):sim.level.kind==='delivery'?`${sim.collected} of ${sim.level.required} stars collected. Watch the gold ring fill.`:'Watch the star head for the gold gate.'):sim.status==='paused'?'Paused. Press Resume when you are ready.':'Now press Run. You don’t need to hold your finger down.';
+    instruction=running?(sim.level.kind==='orbit'?(sim.stable===n?`Steady! Keep watching · ${sim.held.toFixed(1)} of ${sim.level.hold} seconds`:`Keep watching: each star should stay inside its shaded ring. ${sim.stable} of ${n} steady.`):sim.level.kind==='delivery'?`${sim.collected} of ${sim.level.required} stars collected. Watch the gold ring fill.`:'Watch the star head for the gold gate.'):sim.status==='paused'?'Paused. Press Resume when you are ready.':(sim.level.kind==='orbit'?'Press Run. The star should follow the dotted ring around your well.':'Now press Run. You don’t need to hold your finger down.');
     if(!running&&(sim.status==='ready'||sim.status==='paused'))spot='run';
   }
   const nudge=coachIssue(sim);
