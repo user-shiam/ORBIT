@@ -14,7 +14,7 @@ export function lessonSetup(sim){
       return {ready:false,instruction:matched?`One circle is ready. ${fields.length>=level.maxFields?'Drag the other well':'Tap the empty gold circle'} to finish.`:fields.length?`${move} one well onto each gold circle.`:'Tap each gold circle to place a well on both.'};
     }
     if(!fields.length)return {ready:false,instruction:index===0?'The green dot is a moving star. Tap the gold circle to place a pull there.':'Tap the gold circle to place your well.'};
-    return {ready:false,instruction:`${move} ${index===3?"Repel":"your well"} onto the gold circle, or tap Place it for me.`,spot:'place-target'};
+    return {ready:false,instruction:`Not on the circle yet. ${sim.status==='running'?'Pause, then tap':'Tap'} the gold circle to move ${index===3?'Repel':'your well'} there.`};
   }
   if(level.strengthGoal){const f=fields.find(f=>used.has(f.id)),[low,high]=level.strengthGoal;if(f.strength<low||f.strength>high){const up=f.strength<low;return {ready:false,instruction:`${sim.status==='running'?'Pause, then tap':'Tap'} ${up?'+':'−'} until strength is ${low}–${high}% (green).`,spot:up?'strength-up':'strength-down'};}}
   return {ready:true};

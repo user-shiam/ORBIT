@@ -14,6 +14,20 @@ Open **[Play ORBIT in your browser](https://user-shiam.github.io/ORBIT/)** direc
 - When creating your system, tap a world and choose **Inspect**. Pinch with two fingers or use **+ / −** to zoom.
 - Your progress saves in that browser on that phone. Keep its site data to keep your systems.
 
+## Play in VR or AR
+
+On a headset or AR glasses whose browser supports WebXR (for example Meta Quest Browser, Android XR, Apple Vision Pro Safari, or Chrome on an AR-capable Android phone), the starting page shows **Play in VR** and, where offered, **Play in AR**. The whole journey runs inside one headset session as real 3D scenes, not a flat copy of the page:
+
+- Lessons and flights take place on a sheet of space that bends into a funnel under every star and well. Stars, worlds and wells are solid balls that sit in their dips.
+- Creation chapters build a solar system on a disc in front of you, with a glowing star, planets, rings, moons and comets.
+- Life chapters show a small landscape of coast, uplands and shallows, with plants and creatures you can see from any angle.
+- The chapter map is a sky of chapter stars joined by your journey path. Pinch an available star to play it.
+- Controls are raised buttons on a console below the scene. The only text is a caption sign above it.
+- Point with a controller or your hand, then pull the trigger or pinch to press. Grab a well or world to move it; pull a world back to set its launch, then let go.
+- **More** shows extra controls, **Recenter** moves the scene in front of you, and **Exit VR** returns to the page with your progress kept.
+- A journey bar shows chapters completed and stars earned, and finishing a chapter sets off fireworks with a controller buzz.
+- iPhone Safari and Firefox do not offer WebXR, so those buttons stay hidden there. Glasses that only mirror a phone screen show the normal game.
+
 ## Play
 
 Choose **Play ORBIT**. Twenty-nine connected chapters take you from simple gravity puzzles to a living solar system:
