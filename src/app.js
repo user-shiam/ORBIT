@@ -122,7 +122,9 @@ function installLesson(){
   for(const action of ['prediction','fields']){const enabled=action==='prediction'?prediction:showFields,b=$(`[data-action="${action}"]`);b.classList.toggle('active',enabled);b.setAttribute('aria-pressed',String(enabled));}
 }
 // Headset view (WebXR): offered on headsets, glasses and AR-capable phones; the flat game stays the default.
-xrModes().then(modes=>{xrAvailable=modes;addXrButtons();});
+// Switched off for now: set XR_ENABLED to true to offer VR and AR again.
+const XR_ENABLED=false;
+if(XR_ENABLED)xrModes().then(modes=>{xrAvailable=modes;addXrButtons();});
 function addXrButtons(){
   const host=screen==='home'?$('.hero-actions'):screen==='game'?$('.side-note'):null;
   if(!xrAvailable.length||!host||$('.xr-actions'))return;
