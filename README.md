@@ -93,3 +93,8 @@ The calendar and predictions survive reload and rewind. Older living-world saves
 Living worlds now have an animated habitat map. Vegetation, plant eaters and hunters reflect the model's populations; settlements, trade routes and colony journeys appear when those systems exist. Tap the map or the habitat buttons to select an area, and use **Closer view** to inspect it. Choose **Watch what happens** to watch motion and seasonal change, or use **Run** under **More tools** for manual exploration. Science remains optional. Visual marks represent groups, not individual simulated organisms. Pausing and reduced motion stop decorative creature movement; rendering does not change model state or randomness.
 
 Continue also retains access to an earned biosphere when an orbital edit changes its current surface appearance.
+
+## Licence
+
+- The game's code is under the [MIT licence](LICENSE).
+- The learning content (chapter and lesson text, level designs and artwork) is under [CC BY-NC-SA 4.0](LICENSE-CONTENT.md).
