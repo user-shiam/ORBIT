@@ -144,7 +144,7 @@ async function enterXR(mode){
     release:releaseDrag,
     selected:()=>selected,
     action:xrAction,buttons:xrButtons,coach:xrCoach,status:xrStatus,
-    ended:()=>{drag=null;if(screen==='game'&&sim?.status==='running')sim.status='paused';accumulator=0;lastTime=performance.now();if(screen==='game')updateHUD();toast('Back from the headset view. Your progress is kept.');}
+    ended:()=>{drag=null;if(screen==='game'&&sim?.status==='running')sim.status='paused';accumulator=0;lastTime=performance.now();if(screen==='game')updateHUD();toast(`Back from the ${xrBoard.modeName} view. Your progress is kept.`);}
   });
   globalThis.__orbitXR=xrBoard; // lets the automated headset test aim at controls
   try{await sound.unlock();await xrBoard.start(mode);}
