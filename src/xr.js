@@ -126,6 +126,8 @@ export class XRBoard{
     for(let i=0;i<600;i++){const z=rnd()*2-1,a=rnd()*Math.PI*2,r=Math.sqrt(1-z*z),d=18;const b=.35+rnd()*.5;stars.push([r*Math.cos(a)*d,z*d+1.5,r*Math.sin(a)*d,b,b,Math.min(1,b+.15),.9,.05+rnd()*.06]);}
     this.stars=stars;
   }
+  // The view the player chose, as the signs and buttons name it.
+  get modeName(){return this.mode==='immersive-ar'?'AR':'VR';}
   // ---- Placement
   place(pose){
     const m=pose.transform.matrix,pos=[m[12],m[13],m[14]];let f=[-m[8],0,-m[10]];const l=Math.hypot(f[0],f[2])||1;f=l<1e-6?[0,0,-1]:[f[0]/l,0,f[2]/l];
@@ -148,7 +150,7 @@ export class XRBoard{
     const boardControls=kind==='board'&&!d.modal&&!this.useMenu;
     if(boardControls)items=this.host.buttons().map(b=>({id:'b-'+b.id,label:b.label,primary:b.primary,active:b.active,disabled:b.disabled,board:b.id}));
     else{items=d.items.map((item,i)=>({id:'item-'+i,label:item.label,primary:item.primary,item}));if(kind==='board'&&!d.modal)pinned.push({id:'xr-board',label:'Back to board',primary:true});}
-    pinned.push({id:'xr-recenter',label:'Recenter'},{id:'xr-exit',label:'Exit VR'});
+    pinned.push({id:'xr-recenter',label:'Recenter'},{id:'xr-exit',label:'Exit '+this.modeName});
     let slots=8-pinned.length,pages=1;if(items.length>slots){slots--;pages=Math.ceil(items.length/slots);}
     this.page%=pages;
     const list=[...items.slice(this.page*slots,(this.page+1)*slots),...(pages>1?[{id:'xr-more',label:`More  ${this.page+1}/${pages}`}]:[]),...pinned];
@@ -284,7 +286,7 @@ export class XRBoard{
     const hovered=[...this.hover.values()].map(h=>h.cell?.id).filter(Boolean),gk=JSON.stringify([this.cells.map(c=>[c.id,c.label,c.primary,c.active,c.disabled,c.u,c.v]),hovered,this.pressed?.item?.label]);
     if(gk!==this.consoleKey){this.consoleKey=gk;this.consoleCanvas.width=Math.round(this.grid.w*1000);this.consoleCanvas.height=Math.max(1,Math.round(this.grid.h*1000));drawGrid(this.consoleCanvas,this.cells,this.grid,new Set(hovered),this.pressed?.item);this.upload(this.consoleTex,this.consoleCanvas);}
     const j=this.journey||{done:0,total:1,stars:0,starTotal:0},cheer=this.cheer&&this.last-this.cheer.start<2600?this.cheer.text:'',hk=JSON.stringify([j,cheer]);
-    if(hk!==this.hudKey){this.hudKey=hk;drawHud(this.hudCanvas,j,cheer);this.upload(this.hudTex,this.hudCanvas);}
+    if(hk!==this.hudKey){this.hudKey=hk;drawHud(this.hudCanvas,j,cheer,this.modeName);this.upload(this.hudTex,this.hudCanvas);}
   }
   upload(tex,canvas){const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);}
   // ---- Drawing
@@ -379,10 +381,10 @@ export function drawGrid(canvas,cells,grid,hovered=new Set(),pressed=null){
     const text=fitLines(c,b.label,bw-20,size<20?2:1);c.textAlign='center';c.textBaseline='middle';text.forEach((l,i)=>c.fillText(l,x+bw/2,y+bh/2+(i-(text.length-1)/2)*size*1.05));c.textAlign='left';c.textBaseline='alphabetic';
   }
 }
-export function drawHud(canvas,{done,total,stars,starTotal},cheer=''){
+export function drawHud(canvas,{done,total,stars,starTotal},cheer='',modeName='VR'){
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);
   roundRect(c,2,2,w-4,h-4,18);c.fillStyle='rgba(10,13,29,.9)';c.fill();c.strokeStyle=cheer?'rgba(255,214,120,.9)':'rgba(160,180,255,.25)';c.lineWidth=cheer?4:2;c.stroke();
-  c.textBaseline='middle';c.font=`700 26px ${FONT}`;c.fillStyle=cheer?'#f0c97e':'#a9efe2';c.fillText(cheer||'ORBIT · VR',24,h/2+1);
+  c.textBaseline='middle';c.font=`700 26px ${FONT}`;c.fillStyle=cheer?'#f0c97e':'#a9efe2';c.fillText(cheer||'ORBIT · '+modeName,24,h/2+1);
   const bx=420,bw=w-bx-(cheer?330:200);c.fillStyle='rgba(160,180,255,.18)';roundRect(c,bx,h/2-7,bw,14,7);c.fill();c.fillStyle='#8ff594';roundRect(c,bx,h/2-7,Math.max(14,bw*done/Math.max(1,total)),14,7);c.fill();
   c.font=`500 22px ${FONT}`;c.fillStyle='#c3c9e4';c.textAlign='right';if(!cheer)c.fillText(`${done} / ${total} chapters`,bx-16,h/2+1);else{c.textAlign='left';c.fillStyle='#c3c9e4';c.fillText(`${done} / ${total}`,bx+bw+14,h/2+1);}
   drawStar(c,w-150,h/2,15,true);c.textAlign='left';c.font=`700 26px ${FONT}`;c.fillStyle='#f6e2b8';c.fillText(`${stars}${starTotal?' / '+starTotal:''}`,w-128,h/2+1);c.textBaseline='alphabetic';
