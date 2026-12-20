@@ -36,3 +36,8 @@ In the community chapters (Commons, Two Futures and Exodus), the simulation some
 Progress and up to eight systems save locally in your browser. **Continue journey** resumes your current chapter. **Chapter map** lets you revisit earlier lessons; **Playground** offers freeform practice.
 
 This is a simplified gravity game. No accounts, ads, purchases, or analytics are included. Browser storage must remain available to keep saves between sessions.
+
+## Licence
+
+- The game's code is under the [MIT licence](LICENSE).
+- The learning content (chapter and lesson text, level designs and artwork) is under [CC BY-NC-SA 4.0](LICENSE-CONTENT.md).
