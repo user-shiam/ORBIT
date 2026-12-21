@@ -1,6 +1,6 @@
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.arena.has-lesson>#universe,.arena.has-lesson>#overlay{inset:76px 0 0;height:calc(100% - 76px)}
+.arena.has-lesson>#universe,.arena.has-lesson>#overlay{inset:var(--coach-space,76px) 0 0;height:calc(100% - var(--coach-space,76px))}
 .arena.has-lesson .arena-caption,.arena.has-lesson .arena-bottom{display:none}
 .has-lesson .touch-coach{display:flex;position:absolute;top:10px;left:12px;right:12px;min-height:56px;flex-direction:column;justify-content:center;gap:6px;pointer-events:none;text-align:center;line-height:1.35}
 #lesson-title{font-size:max(8px,var(--text-floor,0px));letter-spacing:1px;color:var(--gold);text-transform:uppercase}

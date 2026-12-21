@@ -28,12 +28,13 @@ To play on a phone, run **Play on phone.cmd**, connect both devices to the same 
 
 ## Play
 
-Choose **Play ORBIT**. Forty-two connected chapters take you from simple gravity puzzles to a living solar system:
+Choose **Play ORBIT**. Fifty-four connected chapters take you from simple gravity puzzles to a living solar system:
 
 - Learn attraction, strength, particle receivers, repulsion, and balanced fields.
 - Launch an orbit, escape naturally, visit elliptical gates, compare orbital periods, and adapt to a stronger star.
 - Fly a probe around a black hole and through an exit gate, avoiding capture.
 - Solve 13 practice puzzles: hold fast and slow stars, lift and drop streams, slip past suns, and escape with a small push or even a pull.
+- Take on 12 harder challenges: precise orbits, a time limit, coral push stars, narrow gates and a grand finale.
 - Gather dust into a red dwarf, yellow star, or blue giant.
 - Grow planets and choose hot, temperate, or frozen orbits.
 - Add moons, planetary rings, and an asteroid belt.
@@ -42,7 +43,7 @@ Choose **Play ORBIT**. Forty-two connected chapters take you from simple gravity
 
 The first three lessons are untimed. The main action button guides your next step. In the orbit lessons, a faint band shows the distance that counts, the trail turns green while the orbit is balanced, a ring fills as the hold timer runs, and after a few unsettled seconds a hint explains what to change. Chapters 1–11 offer three optional stars each: complete the chapter, solve it without a guide, and solve it on the first run. Stars never lock progress. On supported phones, short vibrations mark placing a well, reaching balance and finishing a chapter; turn them off in Settings. Inspect worlds to rename them, change their orbit, or choose where moons and rings grow. Use touch, mouse, pinch, or the zoom buttons to explore.
 
-After a reset, lessons 1–5 show your previous path as a dashed line. **Your sky** on the chapter map lights a star for every finished chapter across all 42 and collects 20 optional discoveries from the gravity, creation and life chapters. The Playground offers one optional daily challenge, chosen from the date on your device, with a streak count. In the creation chapters, **Save a postcard** (in Discoveries or My systems) downloads a picture of your system; nothing is uploaded. Settings include larger text, high contrast and a left-handed layout for the lesson controls. Attract wells show a plus and Repel wells a minus, so they can be told apart without colour.
+After a reset, lessons 1–5 show your previous path as a dashed line. **Your sky** on the chapter map lights a star for every finished chapter across all 54 and collects 20 optional discoveries from the gravity, creation and life chapters. The Playground offers one optional daily challenge, chosen from the date on your device, with a streak count. In the creation chapters, **Save a postcard** (in Discoveries or My systems) downloads a picture of your system; nothing is uploaded. Settings include larger text, high contrast and a left-handed layout for the lesson controls. Attract wells show a plus and Repel wells a minus, so they can be told apart without colour.
 
 In the community chapters (Commons, Two Futures and Exodus), the simulation sometimes pauses for a decision. You read reports that may disagree, each marked as reliable, partly confirmed, unconfirmed or rumour, then choose. Some effects only show seasons later, and no option guarantees peace. You follow one family in each community. Community figures are shown as estimates that get sharper as shared institutions grow. Two Futures ends with an account of how the history may be remembered, weighing welfare, freedom, stability, justice, lasting peace and truth. Rewind to compare another history. Crises are shown only through food, trust, displacement and institutions; violence is never depicted. If automatic pauses are off, the councils decide on their own.
 
@@ -63,7 +64,7 @@ The public version is published from `main`. Ongoing development takes place on 
 
 The final release check requires five uninterrupted seconds of natural balance after artificial fields disappear. These development changes can be reviewed by running `develop` locally; the public play link continues to serve `main`.
 
-The develop journey now has eleven gravity lessons, thirteen practice puzzles, six creation chapters, and twelve life-to-civilisation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
+The develop journey now has eleven gravity lessons, thirteen practice puzzles, twelve challenges, six creation chapters, and twelve life-to-civilisation chapters. Science is optional: hold the button or S to reveal estimates, or tap the button to pin them. New orbital challenges keep previous paths and provide more visual guidance after mistakes. Launch choices and attempt counts stay on your device. These features have not been evaluated in a human learning study.
 
 Dark Passage uses softened Newtonian gravity with an enlarged capture boundary for play. The black-hole artwork is schematic; relativity, light bending and time dilation are not simulated.
 
