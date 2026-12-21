@@ -106,6 +106,8 @@ function installLesson(){
   const intro=index>=0&&index<3;
   $('.telemetry').hidden=intro;$('.objective-progress').hidden=intro;$('.dock .tools').hidden=intro;
   for(const b of document.querySelectorAll('[data-tool]')){const allowed=sim.sandbox||sim.level.tools.includes(b.dataset.tool);b.hidden=!allowed;b.disabled=!allowed;}
+  // A chapter without Attract (Repel Only) starts on its first allowed tool, so the first tap places a field.
+  if(!sim.sandbox&&!sim.level.tools.includes(tool))selectTool(sim.level.tools[0]);
   $('.inspector').hidden=index===0;
   $('.dock').classList.toggle('first-lesson',index===0);
   $('[data-action="speed"]').hidden=intro;

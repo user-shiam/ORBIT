@@ -23,8 +23,9 @@ export const LIFE_DISCOVERIES=[
 ];
 
 // Hand-placed constellation points in a 360 × 430 sky; the three shapes read as one journey from top to bottom.
-// Gravity, practice and challenge chapters snake across three rows above the Forge, twelve stars per row.
-const MOTION_POINTS=Array.from({length:INTRO_COUNT},(_,i)=>{const row=Math.floor(i/12),j=i%12,x=row%2?334-j*27:30+j*27;return [x,26+row*40+(j%2?10:0)];});
+// Gravity, practice, challenge and expert chapters snake across rows above the Forge, twelve stars per row.
+const MOTION_ROWS=Math.ceil(INTRO_COUNT/12),ROW_GAP=MOTION_ROWS>1?Math.min(40,90/(MOTION_ROWS-1)):0;
+const MOTION_POINTS=Array.from({length:INTRO_COUNT},(_,i)=>{const row=Math.floor(i/12),j=i%12,x=row%2?334-j*27:30+j*27;return [x,Math.round(24+row*ROW_GAP+(j%2?8:0))];});
 const CREATION_POINTS=[[180,140],[240,168],[252,232],[180,262],[108,232],[120,168]];
 const LIFE_POINTS=[[44,318],[78,342],[112,320],[146,348],[180,326],[214,352],[248,328],[282,352],[316,330],[300,384],[250,404],[196,394]];
 
