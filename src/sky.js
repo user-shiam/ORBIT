@@ -11,7 +11,7 @@ export const MOTION_DISCOVERIES=[
   {id:'own-way',name:'Your own way',hint:'Solve a gravity chapter without a guide.',test:s=>records(s.stars).some(r=>r.own)},
   {id:'first-try',name:'First try',hint:'Solve a gravity chapter on its first run.',test:s=>records(s.stars).some(r=>r.first)},
   {id:'bright',name:'A bright chapter',hint:'Earn all three stars in one gravity chapter.',test:s=>records(s.stars).some(r=>starCount(r)===STAR_GOALS.length)},
-  {id:'all-motion',name:'Master of motion',hint:'Finish all eleven gravity chapters.',test:s=>(s.completed||[]).length>=INTRO_COUNT}
+  {id:'all-motion',name:'Master of motion',hint:'Finish every gravity and practice chapter.',test:s=>(s.completed||[]).length>=INTRO_COUNT}
 ];
 const worlds=s=>(s.worlds||[]).filter(w=>w&&typeof w==='object');
 export const LIFE_DISCOVERIES=[
@@ -23,7 +23,8 @@ export const LIFE_DISCOVERIES=[
 ];
 
 // Hand-placed constellation points in a 360 × 430 sky; the three shapes read as one journey from top to bottom.
-const MOTION_POINTS=[[30,62],[62,40],[98,52],[128,30],[162,46],[196,34],[230,58],[262,42],[294,62],[322,44],[336,84]];
+// The first row holds the eleven lessons and flights; the second row runs back for the practice chapters.
+const MOTION_POINTS=[[30,62],[62,40],[98,52],[128,30],[162,46],[196,34],[230,58],[262,42],[294,62],[322,44],[336,84],[322,104],[298,116],[274,104],[250,116],[226,104],[202,116],[178,104],[154,116],[130,104],[106,116],[82,104],[58,116],[34,104]];
 const CREATION_POINTS=[[180,140],[240,168],[252,232],[180,262],[108,232],[120,168]];
 const LIFE_POINTS=[[44,318],[78,342],[112,320],[146,348],[180,326],[214,352],[248,328],[282,352],[316,330],[300,384],[250,404],[196,394]];
 
@@ -49,9 +50,9 @@ export function newMotionDiscoveries(before,after){
 }
 
 export const SKY_GROUPS=[
-  {id:'motion',name:'The Motion',chapters:'Chapters 1–11'},
-  {id:'creation',name:'The Forge',chapters:'Chapters 12–17'},
-  {id:'life',name:'The Garden',chapters:'Chapters 18–29'}
+  {id:'motion',name:'The Motion',chapters:`Chapters 1–${INTRO_COUNT}`},
+  {id:'creation',name:'The Forge',chapters:`Chapters ${INTRO_COUNT+1}–${INTRO_COUNT+6}`},
+  {id:'life',name:'The Garden',chapters:`Chapters ${INTRO_COUNT+7}–${INTRO_COUNT+6+LIFE_CHAPTERS.length}`}
 ];
 
 export function skySvg(state,names,next=null){

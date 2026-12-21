@@ -1,4 +1,4 @@
-// Optional chapter stars for the gravity chapters (1–11). Stars never gate progress.
+// Optional chapter stars for the gravity and practice chapters. Stars never gate progress.
 // Each goal is earned once, on any completed attempt, and is kept afterwards.
 export const STAR_GOALS=[
   {id:'complete',label:'Complete the chapter'},
