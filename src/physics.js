@@ -1,3 +1,4 @@
+import {FLIGHT_LEVELS} from './flight-data.js';
 export const W = 1000, H = 640, STEP = 1 / 120, MU = 1000000, SOFT = 14;
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -89,12 +90,120 @@ export const levels = [
     particles: () => [orbiter(175,320,55,0),orbiter(175,320,85,2.8),orbiter(825,320,55,3.14,1,1),orbiter(825,320,85,5.9,1,1)] }
 ];
 
+// Practice chapters 12–24: the same tools, used to solve open puzzles. Delivery and escape puzzles show no gold
+// target, so players find their own placement; many placements work, and each reference solution is checked in tests.
+const A=(x,y,strength=100)=>({x,y,type:'attract',strength}),R=(x,y,strength=100)=>({x,y,type:'repel',strength});
+export const practiceLevels = [
+  { name:'Heavy Star', category:'PRACTICE 12 · FASTER NEEDS STRONGER', kind:'orbit', budget:40, hold:4, time:Infinity, practice:true, maxFields:1, tools:['attract'], tolerance:.45, radialRange:[.6,1.6],
+    initialFields:[A(500,320)],
+    description:'These stars move faster than before.', objective:'Make both fast stars circle for 4 seconds.',
+    instruction:'Your well is placed, but these stars move faster. Find a strength that holds them. There is no green range this time: experiment.',
+    hint:'Faster stars need a stronger pull. Try + a few times, then press Reset ↺ and Run. Anything from about 120% works.',
+    reveal:'A faster star needs a stronger pull to stay on the same circle. Speed and pull must match: that is what keeps an orbit steady.',
+    winTitle:'Matched the speed!',
+    centers:[{x:500,y:320}], solution:[A(500,320,150)], particles:()=>[orbiter(500,320,150,0,1.6),orbiter(500,320,230,2.5,1.6)] },
+  { name:'Feather Light', category:'PRACTICE 13 · A GENTLE PULL', kind:'orbit', budget:20, hold:4, time:Infinity, practice:true, maxFields:1, tools:['attract'], strengthMin:30, tolerance:.45, radialRange:[.6,1.6],
+    description:'Slow stars, and only a little energy.', objective:'Hold two slow stars in orbit for 4 seconds.',
+    instruction:'These stars drift slowly. Place a well on the gold circle, then find a gentle strength that holds them.',
+    hint:'Place the well on the gold circle and lower the strength to about 60–80%. A strong pull would drag slow stars inward.',
+    reveal:'Slow stars need only a gentle pull. Too much pull drags them inward. Good orbits balance speed and pull, not just "more gravity".',
+    winTitle:'A gentle orbit!',
+    centers:[{x:500,y:320}], solution:[A(500,320,70)], particles:()=>[orbiter(500,320,160,0,.6),orbiter(500,320,240,3,.6)] },
+  { name:'Upstream', category:'PRACTICE 14 · LIFT THE STREAM', kind:'delivery', budget:40, required:5, time:60, maxFields:2, tools:['attract','repel'],
+    description:'The receiver is high above the stream.', objective:'Bend the stream up into the receiver. Collect 5 stars.',
+    instruction:'There is no gold circle this time. Place a well or a repel field so the stream curves up into the receiver. Watch the dotted line.',
+    hint:'A well above the stream pulls it upward. Try a well up and to the left of the receiver, then press Run.',
+    reveal:'A pull from above bent the stream upward. Moving stars keep going forward while gravity turns them, so the path curves instead of falling straight.',
+    winTitle:'The stream climbed!',
+    centers:[], receiver:{x:600,y:170,r:55}, solution:[A(250,225)], particles:()=>[] },
+  { name:'Downstream', category:'PRACTICE 15 · PUSH IT DOWN', kind:'delivery', budget:40, required:5, time:60, maxFields:2, tools:['attract','repel'],
+    description:'The receiver sits below the stream.', objective:'Send the stream down into the receiver. Collect 5 stars.',
+    instruction:'Find a way to bend the stream downward. You can pull it from below or push it from above.',
+    hint:'Try Repel above the stream, near the emitter. It pushes the stars down toward the receiver.',
+    reveal:'A push from above and a pull from below both bend the stream down. Different forces can lead to the same path.',
+    winTitle:'Delivered from above!',
+    centers:[], receiver:{x:620,y:560,r:55}, solution:[R(250,175)], particles:()=>[] },
+  { name:'Neighbour Sun', category:'PRACTICE 16 · TWO PULLS AT ONCE', kind:'orbit', budget:40, hold:5, time:Infinity, practice:true, maxFields:1, tools:['attract'], tolerance:.45, radialRange:[.6,1.6],
+    fixed:[{x:800,y:320,mu:MU*.5,type:'star'}],
+    description:'A nearby sun tugs on your orbit.', objective:'Keep the star circling the gold spot for 5 seconds, despite the neighbour sun.',
+    instruction:'Place a well on the gold circle. The sun on the right also pulls on your star, so the orbit may wobble. Adjust the strength if it does.',
+    hint:'Place the well on the gold circle. Strengths from about 80% to 100% work. If the orbit stretches, press Reset ↺ and try again.',
+    reveal:'Every mass pulls on every star. Your orbit stayed steady because your well was much closer than the neighbour sun, so its pull was stronger.',
+    winTitle:'Steady next to a sun!',
+    centers:[{x:380,y:320}], solution:[A(380,320,90)], particles:()=>[orbiter(380,320,140,0,1)] },
+  { name:'Around the Sun', category:'PRACTICE 17 · AVOID CAPTURE', kind:'delivery', budget:40, required:5, time:60, maxFields:2, tools:['attract','repel'],
+    fixed:[{x:480,y:400,mu:MU*.5,type:'star'}],
+    description:'A sun sits right in the path.', objective:'Get 5 stars past the sun and into the receiver behind it.',
+    instruction:'Stars that touch the sun are lost. Bend the stream around it and into the receiver on the far side.',
+    hint:'Lift the stream over the sun with a well above it, near the start. The sun then pulls the stars back down toward the receiver.',
+    reveal:'You used the sun instead of fighting it. Its pull curved the stream back down toward the receiver, like a spacecraft using a planet to change course.',
+    winTitle:'Around the sun!',
+    centers:[], receiver:{x:860,y:400,r:55}, solution:[A(300,200)], particles:()=>[] },
+  { name:'Two Suns', category:'PRACTICE 18 · ESCAPE A PAIR', kind:'escape', budget:40, time:90, maxFields:1, tools:['attract','repel'],
+    fixed:[{x:260,y:320,mu:MU*.6,type:'star'},{x:640,y:200,mu:MU*.4,type:'star'}], gate:{x:930,y:420,h:260},
+    description:'Two suns hold the star back.', objective:'Push or pull the star out through the gold gate.',
+    instruction:'There is no gold circle. Find where one field frees the star from both suns and sends it through the gate.',
+    hint:'A Repel field just inside the orbit, below and to the right of the first sun, can push the star out at the right moment.',
+    reveal:'Escaping needs enough speed in the right direction. The second sun bent your star’s path, so the best push was not straight at the gate.',
+    winTitle:'Free of two suns!',
+    centers:[], solution:[R(350,350)], particles:()=>[orbiter(260,320,150,0,.6)] },
+  { name:'Three Systems', category:'PRACTICE 19 · KEEP THEM ALL', kind:'orbit', budget:60, hold:5, time:120, maxFields:3, tools:['attract'], tolerance:.45, radialRange:[.6,1.6],
+    description:'Three small systems, all at once.', objective:'Keep all three stars circling together for 5 seconds.',
+    instruction:'Place one well on each gold circle, then press Run. Each well uses 20 of your 60 energy.',
+    hint:'Put an Attract well at 100% on each of the three gold circles. They are far apart, so they barely disturb each other.',
+    reveal:'Gravity weakens quickly with distance. The three systems were far enough apart to behave almost independently.',
+    winTitle:'Three at once!',
+    centers:[{x:150,y:170},{x:500,y:470},{x:850,y:170}], solution:[A(150,170),A(500,470),A(850,170)],
+    particles:()=>[orbiter(150,170,45,0,1,0),orbiter(500,470,45,2,1,1),orbiter(850,170,45,4,1,2)] },
+  { name:'Uneven Pair', category:'PRACTICE 20 · TUNE EACH WELL', kind:'orbit', budget:50, hold:5, time:120, maxFields:2, tools:['attract'], tolerance:.45, radialRange:[.6,1.6],
+    description:'One system is fast, one is slow.', objective:'Keep both systems circling for 5 seconds.',
+    instruction:'Place a well on each gold circle. The left stars move fast and the right stars move slowly, so each well needs its own strength.',
+    hint:'Make the left well stronger (about 140%) and the right well weaker (about 70%). Then press Run.',
+    reveal:'Each system needed a pull matched to its own speed. One strength for everything does not work: real moons and planets each have their own balance.',
+    winTitle:'Both balanced!',
+    centers:[{x:175,y:320},{x:825,y:320}], solution:[A(175,320,140),A(825,320,70)],
+    particles:()=>[orbiter(175,320,55,0,1.4,0),orbiter(175,320,85,3,1.4,0),orbiter(825,320,55,1,.7,1),orbiter(825,320,85,4,.7,1)] },
+  { name:'Far Corner', category:'PRACTICE 21 · A LONG CURVE', kind:'delivery', budget:40, required:5, time:60, maxFields:2, tools:['attract','repel'],
+    description:'The receiver is in the far top corner.', objective:'Curve the stream all the way to the top corner. Collect 5 stars.',
+    instruction:'Bend the stream up and across the whole space. Use the dotted line to see where it will go.',
+    hint:'One well high up on the left can start a long climbing curve. Move it a little at a time and watch the dotted line.',
+    reveal:'One early nudge made a long curve. Small changes near the start of a path make big differences far away.',
+    winTitle:'Corner reached!',
+    centers:[], receiver:{x:880,y:120,r:55}, solution:[A(300,150)], particles:()=>[] },
+  { name:'Small Push', category:'PRACTICE 22 · TIMING AND PLACE', kind:'escape', budget:24, time:90, maxFields:1, tools:['attract','repel'],
+    fixed:[{x:420,y:320,mu:MU*.8,type:'star'}], gate:{x:930,y:320,h:300},
+    description:'Not enough energy for a big push.', objective:'Free the star through the gate with only 24 energy.',
+    instruction:'A strong Repel costs too much. Find the spot where a weak push is enough.',
+    hint:'Place a weak Repel (about 80%) close to the orbit on its right side, a little below the sun.',
+    reveal:'A small push in the right place can do more than a big push in the wrong place. Placement matters as much as strength.',
+    winTitle:'A small push, big result!',
+    centers:[], solution:[R(500,350,80)], particles:()=>[orbiter(420,320,120,0,.8)] },
+  { name:'Turnaround', category:'PRACTICE 23 · BEND IT BACK', kind:'delivery', budget:40, required:5, time:60, maxFields:2, tools:['attract','repel'],
+    description:'The receiver is behind the emitter.', objective:'Turn the stream around into the receiver. Collect 5 stars.',
+    instruction:'The stream flies right, but the receiver is up and to the left. Curve the stream back on itself.',
+    hint:'A well just above the stream, close to the emitter, can swing the stars up and back around.',
+    reveal:'Gravity can turn a path completely around. Comets swing around the Sun the same way and head back where they came from.',
+    winTitle:'Turned around!',
+    centers:[], receiver:{x:200,y:200,r:55}, solution:[A(200,350)], particles:()=>[] },
+  { name:'Pulled Free', category:'PRACTICE 24 · A PULL CAN FREE', kind:'escape', budget:40, time:90, maxFields:1, tools:['attract'],
+    fixed:[{x:300,y:320,mu:MU*.6,type:'star'}], gate:{x:930,y:320,h:400},
+    description:'No Repel this time. Only a pull.', objective:'Use an Attract well to pull the star out through the gate.',
+    instruction:'You cannot push. Find where a strong pull draws the star away from its sun and through the gate.',
+    hint:'Place a strong well (about 140%) far to the right, near the gate. Give it time to work.',
+    reveal:'A pull from far away slowly drew the star out of its orbit. Escape is about energy, and a pull in the right place can add it.',
+    winTitle:'Pulled free!',
+    centers:[], solution:[A(900,300,140)], particles:()=>[orbiter(300,320,150,0,.6)] }
+];
+
+// Campaign index → level definition: lessons 0–4, then flights (handled by flight.js), then practice chapters.
+export function levelAt(i){return i<levels.length?levels[i]:practiceLevels[i-levels.length-FLIGHT_LEVELS.length];}
+
 export class Simulation {
   constructor(level = 0) { this.reset(level); }
   reset(level) {
     this.index = level;
     this.sandbox = level === -1;
-    this.level = this.sandbox ? { name:'Sandbox',kind:'sandbox',budget:999,time:Infinity,centers:[] } : levels[level];
+    this.level = this.sandbox ? { name:'Sandbox',kind:'sandbox',budget:999,time:Infinity,centers:[] } : levelAt(level);
     this.fields = []; this.particles = this.sandbox ? [orbiter(500,320,150,0),orbiter(500,320,220,2)] : this.level.particles();
     if (this.sandbox) this.fields.push({id:1,x:500,y:320,type:'attract',strength:100,mu:MU});
     this.nextId = 2; this.time = 0; this.held = 0; this.collected = 0; this.lost = 0;this.recoveries=0;this.recovered=false;
