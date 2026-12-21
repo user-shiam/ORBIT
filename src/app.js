@@ -241,7 +241,7 @@ function pressAt(p,type=tool){
 function puzzleCoach(){
   const running=sim.status==='running',won=sim.status==='won',nudge=coachIssue(sim);
   const live=sim.level.kind==='orbit'?`${sim.stable} of ${sim.particles.length} circling · ${sim.held.toFixed(1)} of ${sim.level.hold} s`:sim.level.kind==='delivery'?`${sim.collected} of ${sim.level.required} stars collected.`:'Watch for the gold gate.';
-  const instruction=won?'Solved! Your result appears in a moment.':sim.status==='failed'?'Not this time. Reset ↺, change your setup, and try again.':sim.recovered&&sim.status==='paused'?'A star flew off, so the stars were reset. Change your setup, then press Run.':running?(nudge||live):sim.level.instruction;
+  const instruction=won?'Solved! Your result appears in a moment.':sim.status==='failed'?'Not this time. Reset ↺, change your setup, and try again.':sim.recovered&&sim.status==='paused'?'A star flew off, so the stars were reset. Change your setup, then press Run.':running?(nudge||live):(sim.level.coach||sim.level.instruction);
   return {title:won?'Puzzle solved':`Puzzle · ${sim.level.name}`,steps:[],done:[],active:0,instruction,spot:!running&&!won&&sim.fields.length?'run':null};
 }
 function addAffordable(x,y,type){
@@ -289,8 +289,11 @@ function updateHUD(){
     const lesson=lessonState(sim)||puzzleCoach();
     if(lesson.spot==='repel'&&tool==='repel'){lesson.instruction='Repel is ready. Now tap the gold circle.';lesson.spot=null;}
     const won=sim.status==='won',title=lesson.title||(won?`All ${lesson.steps.length} steps done`:`Step ${lesson.active+1} of ${lesson.steps.length} · ${lesson.steps[lesson.active]}`);
-    if($('#lesson-title').textContent!==title)$('#lesson-title').textContent=title;
-    if($('#lesson-coach').textContent!==lesson.instruction)$('#lesson-coach').textContent=lesson.instruction;
+    let changed=false;
+    if($('#lesson-title').textContent!==title){$('#lesson-title').textContent=title;changed=true;}
+    if($('#lesson-coach').textContent!==lesson.instruction){$('#lesson-coach').textContent=lesson.instruction;changed=true;}
+    // Keep the playfield below the coach, however many lines its text needs (it only grows, so the board never jumps back).
+    if(changed){const coach=$('#touch-coach'),now=parseFloat($('#arena').style.getPropertyValue('--coach-space'))||76,space=Math.max(now,Math.ceil(coach.offsetTop+coach.offsetHeight+8));if(space>now)$('#arena').style.setProperty('--coach-space',space+'px');}
     const steps=lesson.steps.map((label,i)=>`<i class="${lesson.done[i]?'done':lesson.active===i?'current':''}"></i>`).join('');
     if($('#lesson-steps').innerHTML!==steps){$('#lesson-steps').innerHTML=steps;$('#lesson-steps').setAttribute('aria-label',lesson.steps.map((l,i)=>`${l}${lesson.done[i]?' (done)':''}`).join(', '));}
     // Outline the one control the player needs next.
