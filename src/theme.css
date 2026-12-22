@@ -139,3 +139,47 @@ span.eyebrow{display:inline-block}
 .xr-actions{display:flex;gap:8px;flex-wrap:wrap}.xr-enter{min-height:40px;padding:8px 14px;border-radius:14px;border:1px solid var(--gold-line);background:var(--gold-fill);color:#f6e2b8;font-weight:600}
 .side-note:has(.xr-actions){flex-wrap:wrap}
 .xr-home{margin-top:14px;align-items:center}.xr-home small{flex-basis:100%;color:var(--muted,#a6aecb);font-size:13px}
+
+/* Chapter map: collapsible sections of compact rows, so 90 chapters stay easy to scan. */
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.campaign .section-heading h1{font-size:28px;margin:0}
+.campaign .campaign-progress{margin:16px 0;font-size:14px;letter-spacing:0;gap:12px}
+.campaign .campaign-progress .thin-track{flex:1;width:auto;height:4px}
+.campaign .star-total{font-size:14px;color:var(--gold);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.campaign .star-total svg{width:15px;height:15px}
+.map-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.map-actions>button{flex:1 1 140px;margin:0;min-height:60px;padding:8px 16px;justify-content:space-between;text-align:left;border-radius:var(--radius-button)}
+.map-actions>.map-continue{flex-grow:1.5;flex-direction:row}.map-continue svg{order:2;flex:none}
+.map-actions .sky-button{justify-content:flex-start}
+.map-actions small{display:block;margin-top:2px;font-size:max(12px,var(--text-floor,0px));font-weight:400;letter-spacing:0;color:var(--muted)}
+.chapter-section{margin-bottom:10px;border:1px solid var(--line);border-radius:var(--radius-card);background:rgba(14,18,38,.6);overflow:hidden}
+.chapter-section summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;cursor:pointer;list-style:none}
+.chapter-section summary::-webkit-details-marker{display:none}
+.chapter-section summary:hover{background:rgba(160,180,255,.06)}
+.chapter-section summary:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px;border-radius:var(--radius-card)}
+.section-badge svg{display:block;width:20px;height:20px;color:var(--gold)}
+.chapter-section.complete .section-badge svg{color:var(--cyan)}
+.chapter-section.locked .section-badge svg{color:var(--muted)}
+.section-name{flex:1;min-width:0}
+.section-name strong{display:block;font-size:17px;font-weight:600}
+.section-name small{display:block;margin-top:2px;font-size:max(12px,var(--text-floor,0px));color:var(--muted);line-height:1.35}
+.section-count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapter-section summary:after{content:'';width:8px;height:8px;margin:-4px 2px 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.chapter-section[open] summary:after{transform:translateY(4px) rotate(225deg)}
+.reduce-motion .chapter-section summary:after{transition:none}
+.chapter-section .level-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px;padding:2px 10px 10px}
+.chapter-section .level-card{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:62px;padding:9px 12px;border-radius:12px!important}
+.card-number{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card-text strong{display:block;font-size:16px;font-weight:600;color:var(--text)}
+.card-text small{display:block;margin-top:2px;font-size:max(12px,var(--text-floor,0px));line-height:1.35;color:var(--muted)}
+.card-end{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.card-end>svg{width:16px;height:16px;color:var(--cyan)}
+.card-end .card-stars{margin:0;gap:2px}
+.card-end .card-stars svg{width:12px;height:12px}
+.chapter-section .level-card.current-chapter{border-color:var(--gold);background:rgba(255,206,120,.09)}
+.level-card.current-chapter .card-number,.level-card.current-chapter .card-end>svg{color:var(--gold)}
+/* Transport buttons are easier to hit on normal phone widths. */
+@media (min-width:351px) and (orientation:portrait){
+  .transport-actions>.icon-button,.transport-actions>.speed-button{width:42px;min-width:42px}
+  .slider-row .delete{width:40px;min-width:40px;height:44px}
+}

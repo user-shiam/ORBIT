@@ -1,19 +1,43 @@
 import {creationChapters,INTRO_COUNT,CHAPTER_COUNT} from './journey.js';
 import {LIFE_CHAPTERS} from './life-data.js';
 import {STAR_GOALS,starCount,totals} from './stars.js';
-export function chapterMap(levels,p,icon,stars={},sky=null){
-  const intro=levels.map((l,i)=>{
-    const done=p.completed.includes(i),available=i===0||p.completed.includes(i-1)||done;
-    return card(l,i,done,available,p.nextChapter===i,`data-level="${i}"`,icon,done?(starCount(stars[i])<STAR_GOALS.length?'Replay for more stars':'Replay lesson'):'Learn the next tool',available?starCount(stars[i]):null);
+// The map's sections, by campaign index of their first chapter. Each one runs up to the start of the next.
+const STARTS=[
+  [0,'First steps','Learn how gravity works'],
+  [5,'Flights','Launch and steer a craft'],
+  [11,'Practice puzzles','One tool at a time'],
+  [24,'Challenges','Tighter limits'],
+  [36,'Expert','Fewer tools'],
+  [48,'Master','Tricky paths'],
+  [60,'Legend','The hardest puzzles'],
+  [INTRO_COUNT,'Create','Build your own star system'],
+  [INTRO_COUNT+6,'Living worlds','Grow life on your planets']
+];
+export const MAP_SECTIONS=STARTS.map(([from,name,note],i)=>({from,to:(STARTS[i+1]?.[0]??CHAPTER_COUNT)-1,name,note}));
+export const sectionOf=index=>MAP_SECTIONS.findIndex(s=>index>=s.from&&index<=s.to);
+const two=n=>String(n).padStart(2,'0');
+// `focus` is the chapter just played, so its section opens too and the player returns to the same place.
+export function chapterMap(levels,p,icon,stars={},sky=null,focus=null){
+  const chapters=[
+    ...levels.map((l,i)=>{
+      const done=p.completed.includes(i),available=i===0||p.completed.includes(i-1)||done;
+      return {l,done,available,attr:`data-level="${i}"`,stars:available?starCount(stars[i]):null};
+    }),
+    ...creationChapters.map((l,i)=>({l,done:i<p.creationDone,available:p.creationUnlocked&&i<=p.creationDone,attr:`data-creation-step="${i}"`,stars:null})),
+    ...LIFE_CHAPTERS.map((l,i)=>{
+      const lived=id=>!!p.lifeCompleted?.includes(id),done=lived(l.id);
+      return {l,done,available:!!p.lifeUnlocked&&(i===0||lived(LIFE_CHAPTERS[i-1].id)||done),attr:`data-life-chapter="${i}"`,stars:null};
+    })
+  ];
+  const finished=p.done>=p.total,open=new Set([finished?-1:sectionOf(p.nextChapter),focus===null?-1:sectionOf(focus)]);
+  const sections=MAP_SECTIONS.map((s,k)=>{
+    const list=chapters.slice(s.from,s.to+1),done=list.filter(c=>c.done).length,ready=list.some(c=>c.available),all=done===list.length;
+    const state=all?'complete':ready?'':'locked';
+    return `<details class="chapter-section ${state}" data-section="${k}" ${open.has(k)?'open':''}><summary><span class="section-badge">${icon(all?'check':ready?'orbit':'lock')}</span><span class="section-name"><strong>${s.name}</strong><small>Chapters ${s.from+1}–${s.to+1} · ${s.note}</small></span><span class="section-count" aria-label="${done} of ${list.length} complete">${done}/${list.length}</span></summary><div class="level-grid">${list.map((c,i)=>card(c,s.from+i,!finished&&p.nextChapter===s.from+i,icon)).join('')}</div></details>`;
   }).join('');
-  const creation=creationChapters.map((l,i)=>{
-    const done=i<p.creationDone,available=p.creationUnlocked&&i<=p.creationDone;
-    return card(l,i+INTRO_COUNT,done,available,p.nextChapter===i+INTRO_COUNT,`data-creation-step="${i}"`,icon,done?'Visit your living system':'Continue your journey');
-  }).join('');
-  const life=LIFE_CHAPTERS.map((l,i)=>card(l,INTRO_COUNT+6+i,p.lifeCompleted?.includes(l.id),p.lifeUnlocked&&(i===0||p.lifeCompleted?.includes(LIFE_CHAPTERS[i-1].id)||p.lifeCompleted?.includes(l.id)),p.nextChapter===INTRO_COUNT+6+i,`data-life-chapter="${i}"`,icon,'Explore this world')).join('');
-  const t=totals(stars,INTRO_COUNT);
-  return `<main class="campaign"><div class="section-heading"><p class="eyebrow">ONE JOURNEY · FROM A LITTLE PULL TO A LIVING SYSTEM</p><h1>Your universe, <em>taking shape.</em></h1><p>Learn a force. Use it to build something new. Every chapter leads into the next.</p></div><div class="campaign-progress"><span>${p.done} / ${p.total} CHAPTERS DISCOVERED</span><div class="thin-track"><i style="width:${p.done/p.total*100}%"></i></div>${sky?`<button class="sky-button" data-action="sky">${icon('star')}<span>Your sky<small>${sky.lit} stars lit · ${sky.found} / ${sky.total} discoveries</small></span></button>`:''}</div><div class="chapter-act"><span>01–${String(INTRO_COUNT).padStart(2,'0')} · DISCOVER THE MOTION</span><small class="star-total" aria-label="${t.got} of ${t.max} optional stars">${icon('star')} ${t.got} / ${t.max} stars · optional</small></div><div class="level-grid">${intro}</div><div class="chapter-act"><span>${String(INTRO_COUNT+1).padStart(2,'0')}–${INTRO_COUNT+6} · CREATE WITH YOUR FORCES</span><small>The same journey continues in your saved universe</small></div><div class="level-grid creation-chapters">${creation}</div><div class="chapter-act"><span>18–29 · LIFE AND SHARED FUTURES</span><small>Your planets become living worlds</small></div><div class="level-grid life-chapters">${life}</div><div class="sandbox-callout"><div>${icon('particle')}<span>A place to practise.<small>Experiment freely without changing your journey progress.</small></span></div><button class="quiet" data-action="sandbox">${icon('arrow')}<span>Playground</span></button></div></main>`;
+  const t=totals(stars,INTRO_COUNT),next=chapters[p.nextChapter];
+  return `<main class="campaign"><div class="section-heading"><h1>Your universe, <em>taking shape.</em></h1></div><div class="campaign-progress"><span>${p.done} / ${p.total} chapters</span><div class="thin-track"><i style="width:${p.done/p.total*100}%"></i></div><small class="star-total" aria-label="${t.got} of ${t.max} optional stars">${icon('star')} ${t.got} / ${t.max}</small></div><div class="map-actions">${finished||!next?'':`<button class="primary map-continue" data-action="begin"><span>${p.done?'Continue':'Start'}<small>Chapter ${p.nextChapter+1} · ${next.l.name}</small></span>${icon('arrow')}</button>`}${sky?`<button class="sky-button" data-action="sky">${icon('star')}<span>Your sky<small>${sky.found} / ${sky.total} discoveries</small></span></button>`:''}</div>${sections}<div class="sandbox-callout"><div>${icon('particle')}<span>A place to practise.<small>Experiment freely without changing your journey progress.</small></span></div><button class="quiet" data-action="sandbox">${icon('arrow')}<span>Playground</span></button></div></main>`;
 }
-function card(l,index,done,available,current,attr,icon,status,starsEarned=null){
-  return `<button class="level-card ${available?'':'locked'} ${done?'complete':''} ${current?'current-chapter':''}" ${attr} ${available?'':'disabled'}><div class="card-head"><span>CHAPTER ${String(index+1).padStart(2,'0')}</span>${icon(done?'check':available?'arrow':'lock')}</div><div class="card-art art-${index%5}"><span class="orbit-ring ring-a"></span><span class="orbit-ring ring-b"></span><span class="orbit-ring ring-c"></span><i class="core"></i><i class="satellite"></i>${index===4?'<i class="second-core"></i>':''}</div><p class="eyebrow">${l.category}</p><h2>${l.name}</h2><p>${l.description}</p>${starsEarned===null?'':`<span class="card-stars" aria-label="${starsEarned} of ${STAR_GOALS.length} stars">${STAR_GOALS.map((g,k)=>`<i class="${k<starsEarned?'lit':''}">${icon('star')}</i>`).join('')}</span>`}<span class="card-status">${available?status:index<INTRO_COUNT?'Complete the previous chapter':'Continue the earlier chapters'}</span></button>`;
+function card({l,done,available,attr,stars},index,current,icon){
+  return `<button class="level-card ${available?'':'locked'} ${done?'complete':''} ${current?'current-chapter':''}" ${attr} ${available?'':'disabled'} ${current?'aria-current="step"':''}><span class="card-number" aria-hidden="true">${two(index+1)}</span><span class="card-text"><span class="visually-hidden">Chapter ${index+1}: </span><strong>${l.name}</strong><small>${l.description}</small></span><span class="card-end">${icon(done?'check':available?'arrow':'lock')}${stars===null?'':`<span class="card-stars" role="img" aria-label="${stars} of ${STAR_GOALS.length} stars">${STAR_GOALS.map((g,k)=>`<i class="${k<stars?'lit':''}">${icon('star')}</i>`).join('')}</span>`}</span></button>`;
 }
