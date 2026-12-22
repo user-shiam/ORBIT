@@ -21,9 +21,9 @@ export function transferTrip(from,to){
   return {time,turn:wrap(Math.atan2(p.y-CY,p.x-CX))*DEG};
 }
 // Missions whose particles depend on the choice, so the board shows it before the start.
-const PREVIEW=['rhythm','slingshot','ring','weigh','hover','balance','light','signal','quiet','wheel'];
+const PREVIEW=['rhythm','slingshot','ring','weigh','hover','balance','light','signal','quiet','wheel','aim','twin'];
 // These boards have no star in the middle that pulls.
-const STARLESS=['balance','echo','globe','parallax','transit','wheel','rocket'];
+const STARLESS=['balance','echo','globe','parallax','transit','wheel','rocket','eclipse','fill','aim','decay','pulse','landing','flip'];
 export const lapTime=(r,mu=MU)=>TAU*r/circle(r,mu);
 export class Mission{
   constructor(index){
@@ -60,6 +60,14 @@ export class Mission{
     else if(d.mode==='wheel')this.particles=[still(CX+d.at,CY,{vy:this.value})];
     else if(d.mode==='boost'){this.particles=[orbiter(d.far,0,{vx:0,vy:transferSpeed(d.far,d.near)})];this.pushedAt=null;}
     else if(d.mode==='rocket')this.particles=[still(CX,610)];
+    else if(d.mode==='eclipse')this.particles=[still(200,CY,{alive:false})];
+    else if(d.mode==='fill')this.particles=[still(690,190)];
+    else if(d.mode==='aim')this.particles=[still(220,520,{vx:d.speed,vy:-this.value})];
+    else if(d.mode==='decay')this.particles=[still(CX,CY,{alive:false})];
+    else if(d.mode==='pulse')this.particles=[still(300,CY,{vx:d.ship})];
+    else if(d.mode==='twin')this.particles=[orbiter(d.far,0,{vx:0,vy:transferSpeed(d.far,d.near)}),orbiter(this.value,0,{group:1})];
+    else if(d.mode==='landing')this.particles=[still(CX,600-d.top,{vy:d.fall})];
+    else if(d.mode==='flip')this.particles=[still(190,CY)];
     else{this.star={x:d.planet.x,y:d.planet.y,vx:this.still?0:d.planet.vx,vy:0,mu:d.planet.mu,type:'star'};this.particles=[{x:d.probe.x,y:CY+this.value,vx:d.probe.vx,vy:0,age:0,alive:true,trail:[],group:0}];}
     this.startSpeed=speedOf(this.particles[0]);this.turns=this.particles.map(()=>0);this.angles=this.particles.map(p=>Math.atan2(p.y-CY,p.x-CX));this.paths=this.particles.map(()=>[]);this.pathClock=0;this.stageTime=0;this.nearest=Infinity;
   }
@@ -288,6 +296,40 @@ export class Mission{
     const d=this.definition,p=this.particles[0],full=d.dry+this.value,now=d.dry+this.fuelLeft,v=d.exhaust*Math.log(full/now),t=(full-now)/d.burn;
     p.vx=0;p.vy=-v;p.x=CX;p.y=610-(d.exhaust*t-now/d.burn*v);this.progress=clamp(1-this.fuelLeft/this.value,0,.99);
     if(this.fuelLeft<=0)this.finish(Math.abs(v-d.goal)<=d.tolerance,{kind:'rocket',speed:v});
+  }
+  // How wide the moon looks beside the star, in percent.
+  get cover(){const d=this.definition;return d.moon/this.value/(d.star/d.far)*100;}
+  eclipse(){const d=this.definition;this.progress=clamp(this.time/3,0,.99);if(this.time>=3)this.finish(Math.abs(this.cover-100)<=d.tolerance,{kind:'cover',cover:this.cover});}
+  // Small worlds melt into the giant one after another.
+  get poured(){return this.status==='ready'?0:Math.min(this.value,Math.floor(this.time*6));}
+  fill(){const need=this.definition.wide**3;this.progress=clamp(this.poured/this.value,0,.99);if(this.poured>=this.value)this.finish(this.value===need,{kind:'fill',need});}
+  aim(){
+    const d=this.definition,p=this.particles[0];this.progress=clamp((p.x-220)/d.across,0,.99);
+    if(p.x>=220+d.across){const over=520-p.y-d.up;this.finish(Math.abs(over)<=d.tolerance,{kind:'aim',over});}
+  }
+  // The share of atoms still glowing, in percent. One second shows 20 million years.
+  get years(){return this.status==='ready'?0:Math.min(this.value,this.time*20);}
+  get glowing(){return 100/2**(this.years/this.definition.half);}
+  decay(){const d=this.definition;this.progress=clamp(this.years/this.value,0,.99);if(this.years>=this.value)this.finish(Math.abs(this.value-d.half*Math.log2(d.left))<=d.tolerance,{kind:'decay',percent:this.glowing});}
+  // Where each beep is now. It leaves the ship once a second and flies back to the listener at 220.
+  get beeps(){const d=this.definition,list=[];for(let k=0;k<=this.time;k++){const x=300+d.ship*k-d.signal*(this.time-k);if(x>220)list.push(x);}return list;}
+  pulse(){
+    const d=this.definition,heard=t=>Math.floor((t-.8)/(1+d.ship/d.signal));this.progress=clamp(this.time/8,0,.99);
+    if(heard(this.time)>heard(this.time-STEP))this.event='push';
+    if(this.time>=8)this.finish(Math.abs(this.value-d.ship)<=d.tolerance,{kind:'pulse',off:this.value-d.ship});
+  }
+  twin(){
+    const d=this.definition,comet=Math.abs(this.turns[0]);this.progress=clamp(comet/TAU,0,.99);
+    if(comet>=TAU){const gap=(Math.abs(this.turns[1])-comet)*DEG;this.finish(Math.abs(gap)<=d.tolerance,{kind:'twin',gap});}
+  }
+  get height(){return Math.max(0,600-this.particles[0].y);}
+  landing(){
+    const d=this.definition,p=this.particles[0];if(this.height<=this.value)p.vy=Math.max(0,p.vy-d.brake*STEP);this.progress=clamp(1-this.height/d.top,0,.99);
+    if(p.vy<=0||this.height<=0){const speed=p.vy,height=this.height;p.y=Math.min(600,p.y);this.finish(height<=d.tolerance&&speed<=d.touch,{kind:'landing',speed,height});}
+  }
+  flip(){
+    const d=this.definition,p=this.particles[0],back=this.time>this.value;p.vx+=(back?-1:1)*d.push*STEP;this.progress=clamp(this.time/(2*this.value),0,.99);
+    if(back&&p.vx<=0){p.vx=0;const went=p.x-190;this.finish(Math.abs(went-d.road)<=d.tolerance,{kind:'flip',went});}
   }
   slingshot(){
     const d=this.definition,p=this.particles[0],r=Math.hypot(p.x-this.star.x,p.y-this.star.y);this.nearest=Math.min(this.nearest,r);
