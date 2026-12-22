@@ -31,11 +31,11 @@ To play on a phone, run **Play on phone.cmd**, connect both devices to the same 
 Choose **Play ORBIT**. Ninety connected chapters take you from simple gravity puzzles to a living solar system:
 
 - Learn attraction, strength, particle receivers, repulsion, and balanced fields.
-- Launch an orbit, escape naturally, visit elliptical gates, compare orbital periods, and adapt to a stronger star.
+- Launch an orbit, escape naturally, visit elliptical gates, bet on lap counts, and adapt to a stronger star.
 - Fly a probe around a black hole and through an exit gate, avoiding capture.
 - Solve 13 practice puzzles: hold fast and slow stars, lift and drop streams, slip past suns, and escape with a small push or even a pull.
 - Take on 12 harder challenges: precise orbits, a time limit, coral push stars, narrow gates and a grand finale.
-- Master 12 expert puzzles: Repel-only and weak-field streams, four systems at once, tiny budgets, slingshots and a final test.
+- Master 12 expert puzzles: Repel-only and weak-field streams, four systems at once, tiny budgets, long pulls and a final test.
 - Finish with 12 master puzzles: boomerang streams, a 12-second sprint, five systems at once, a pinball path and a grand orbit.
 - Become a legend with 12 more: Repel-only turns, a ring of suns, a crowded sky, six systems and an exact-strength orbit.
 - Gather dust into a red dwarf, yellow star, or blue giant.
@@ -46,11 +46,13 @@ Choose **Play ORBIT**. Ninety connected chapters take you from simple gravity pu
 
 The first three lessons are untimed. The main action button guides your next step. In the orbit lessons, a faint band shows the distance that counts, the trail turns green while the orbit is balanced, a ring fills as the hold timer runs, and after a few unsettled seconds a hint explains what to change. Chapters 1–11 offer three optional stars each: complete the chapter, solve it without a guide, and solve it on the first run. Stars never lock progress. On supported phones, short vibrations mark placing a well, reaching balance and finishing a chapter; turn them off in Settings. Inspect worlds to rename them, change their orbit, or choose where moons and rings grow. Use touch, mouse, pinch, or the zoom buttons to explore.
 
+Some chapters let you win with a simple number rule. Chapters 20, 25, 31, 60 and 72 show a speed tag on each star: multiply the speed by itself to find the pull (1.2 × 1.2 = 1.44, so about 145%). Chapter 7 keeps your lowest escape speed, and chapter 9 asks how many laps the inner world makes while the outer world makes one. ORBIT softens gravity near each centre, so its numbers are close to real orbits only when orbits are wide.
+
 After a reset, lessons 1–5 show your previous path as a dashed line. **Your sky** on the chapter map lights a star for every finished chapter across all 90 and collects 20 optional discoveries from the gravity, creation and life chapters. The Playground offers one optional daily challenge, chosen from the date on your device, with a streak count. In the creation chapters, **Save a postcard** (in Discoveries or My systems) downloads a picture of your system; nothing is uploaded. Settings include larger text, high contrast and a left-handed layout for the lesson controls. Attract wells show a plus and Repel wells a minus, so they can be told apart without colour.
 
 In the community chapters (Commons, Two Futures and Exodus), the simulation sometimes pauses for a decision. You read reports that may disagree, each marked as reliable, partly confirmed, unconfirmed or rumour, then choose. Some effects only show seasons later, and no option guarantees peace. You follow one family in each community. Community figures are shown as estimates that get sharper as shared institutions grow. Two Futures ends with an account of how the history may be remembered, weighing welfare, freedom, stability, justice, lasting peace and truth. Rewind to compare another history. Crises are shown only through food, trust, displacement and institutions; violence is never depicted. If automatic pauses are off, the councils decide on their own.
 
-Progress and up to eight systems save locally in your browser. **Continue journey** resumes your current chapter. **Chapter map** lets you revisit earlier lessons; **Playground** offers freeform practice.
+Progress and up to eight systems save locally in your browser. **Continue journey** resumes your current chapter. **Star Birth** opens after chapter 11; the 61 puzzles in chapters 12–72 are optional. **Chapter map** lets you revisit earlier lessons; **Playground** offers freeform practice.
 
 This is a simplified gravity game. No accounts, ads, purchases, or analytics are included. Browser storage must remain available to keep saves between sessions.
 
