@@ -107,6 +107,11 @@ export class Renderer {
       c.save();c.lineWidth=1/this.scale;c.setLineDash([3/this.scale,5/this.scale]);c.strokeStyle='#8c9a9a55';
       for(const path of sim.ghost||[]){if(!path.length)continue;c.beginPath();c.moveTo(...path[0]);for(const p of path)c.lineTo(...p);c.stroke();}c.setLineDash([]);
       if(ghostMarker){this.circle(c,...ghostMarker,13/this.scale,'#ffb19b',1.5/this.scale);}
+      for(const g of sim.guides||[]){
+        c.setLineDash(g.dash?[5/this.scale,6/this.scale]:[]);c.strokeStyle=g.color;c.lineWidth=(g.width||1.2)/this.scale;c.beginPath();
+        if(g.line){c.moveTo(g.line[0],g.line[1]);c.lineTo(g.line[2],g.line[3]);}else c.arc(g.x,g.y,g.r,g.from??0,g.to??Math.PI*2);
+        c.stroke();c.setLineDash([]);
+      }
       for(const gate of sim.gates){this.circle(c,gate.x,gate.y,gate.r,gate.passed?'#a6e2d2':'#e7c787',2/this.scale);if(gate.passed)this.circle(c,gate.x,gate.y,gate.r-5,'#a6e2d277',1/this.scale);}
       if(sim.definition.mode==='escape'){c.setLineDash([4/this.scale,6/this.scale]);this.circle(c,500,320,430,'#e7c78777',1.5/this.scale);c.setLineDash([]);}
       for(let i=0;i<sim.particles.length;i++){const p=sim.particles[i];if(sim.status==='ready')this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');if(sim.definition.mode==='race'&&i===0)this.circle(c,p.x,p.y,18/this.scale,'#e7c787',1.5/this.scale);if(lab){this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');const dx=500-p.x,dy=320-p.y,r2=dx*dx+dy*dy+196;this.arrow(c,p.x,p.y,dx*sim.star.mu/r2**1.5*2,dy*sim.star.mu/r2**1.5*2,'#e7c787');}}
