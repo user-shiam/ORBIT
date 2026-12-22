@@ -77,7 +77,7 @@ export function flightScene(g,t,model,{time,aim}){
   if(hole){g.sphere(P(500,320,.05),[.02,.01,.04],.08);ringOn(g,P,500,320,star.captureRadius||70,[...VIOLET,.6+.3*pulse],48,.03);ringOn(g,P,500,320,(star.captureRadius||70)*.7,[...VIOLET,.4],40,.05);g.point(P(500,320,.05),[...VIOLET,.45],.3);}
   else{g.sphere(P(500,320,.07),[1,.84,.5],.12);g.point(P(500,320,.07),[1,.7,.35,.5],.4);}
   for(const gate of model.gates){ringOn(g,P,gate.x,gate.y,gate.r||30,[...(gate.passed?GREEN:GOLD),.95],32,.03);g.line(P(gate.x,gate.y,.03),P(gate.x,gate.y,.16),[...(gate.passed?GREEN:GOLD),.7],[...GOLD,0]);}
-  model.paths.forEach((path,i)=>g.path(path.slice(-160).map(([x,y])=>P(x,y,.03)),[...(i===model.tagged?GOLD:GREEN),.8],true));
+  model.paths.forEach((path,i)=>g.path(path.slice(-160).map(([x,y])=>P(x,y,.03)),[...(model.definition.mode==='race'&&i===0?GOLD:GREEN),.8],true));
   if(model.status==='ready'&&model.definition.mode!=='race'){
     const p=model.particles[0];
     const pred=model.predict(p,8);for(let i=1;i<pred.length;i+=2)g.line(P(...pred[i-1],.03),P(...pred[i],.03),[...WHITE,.5]);
@@ -85,11 +85,11 @@ export function flightScene(g,t,model,{time,aim}){
     const a=Math.atan2(p.vy,p.vx);for(const s of [-1,1])g.line(P(...end,.04),P(end[0]-Math.cos(a+s*.5)*22,end[1]-Math.sin(a+s*.5)*22,.04),[...GOLD,.95]);
     ringOn(g,P,p.x,p.y,30+pulse*6,[...GOLD,aim?.9:.55],28,.035);
   }
-  model.particles.forEach((p,i)=>{if(p.alive===false)return;g.sphere(P(p.x,p.y,.032),i===model.tagged?GOLD:CYAN,.05,.35);
-    if(model.definition.mode==='race'&&model.status==='ready')ringOn(g,P,p.x,p.y,28+pulse*6,[...(i===model.tagged?GOLD:WHITE),.8],28,.035);});
+  model.particles.forEach((p,i)=>{if(p.alive===false)return;g.sphere(P(p.x,p.y,.032),model.definition.mode==='race'&&i===0?GOLD:CYAN,.05,.35);
+    if(model.definition.mode==='race'&&model.status==='ready')ringOn(g,P,p.x,p.y,28+pulse*6,[...(model.bet?GOLD:WHITE),.8],28,.035);});
   if(model.status==='running'){const done=Math.min(1,model.progress||0);for(let k=0;k<Math.round(48*done);k++){const a0=-Math.PI/2+k/48*TAU,a1=a0+TAU/48;g.line(P(500+Math.cos(a0)*62,320+Math.sin(a0)*62,.09),P(500+Math.cos(a1)*62,320+Math.sin(a1)*62,.09),[...GREEN,.95]);}}
 }
-// Pointer actions on a flight: grab the world (or tag a racer), pull to set the launch, let go to fly.
+// Pointer actions on a flight: grab the world (or choose a lap bet), pull to set the launch, let go to fly.
 export class FlightHands{
   constructor(){this.drag=null;}
   press(view,x,y){

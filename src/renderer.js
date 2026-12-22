@@ -1,4 +1,5 @@
 import {W,H} from './physics.js';
+import {speedTag} from './speed-tags.js';
 
 const colors = { cyan:[.51,.91,.85], gold:[1,.79,.43], coral:[1,.44,.40], green:[.56,.96,.58] };
 export class Renderer {
@@ -62,6 +63,16 @@ export class Renderer {
       c.setLineDash([2/s,7/s]);this.circle(c,src.x,src.y,p.radius,ok?'rgba(143,245,148,.45)':'rgba(166,226,210,.22)',1/s);c.restore();
     }
   }
+  // Speed tags sit just outside each system, on its outer side, clear of the strength label below it.
+  speedTags(c,sim){
+    if(!sim.level?.speeds)return;
+    c.save();c.font=`bold ${Math.max(13,12/this.scale)}px monospace`;c.textBaseline='middle';c.fillStyle='#f0d49a';
+    sim.level.speeds.forEach((pace,i)=>{
+      const {x,y}=sim.level.centers[i],off=Math.max(...sim.particles.filter(p=>p.group===i).map(p=>p.radius))+Math.max(14,12/this.scale),left=this.portrait?y>H/2:x<W/2;
+      c.textAlign=left?'right':'left';
+      this.text(c,speedTag(pace),this.portrait?x:x+(left?-off:off),this.portrait?y+(left?off:-off):y);
+    });c.restore();
+  }
   holdRings(c,sim){
     if(sim.level?.kind!=='orbit'||sim.sandbox||!(sim.held>0)||sim.status==='won')return;
     const s=this.scale,r=13/s,sweep=Math.min(1,sim.progress)*Math.PI*2;
@@ -98,7 +109,7 @@ export class Renderer {
       if(ghostMarker){this.circle(c,...ghostMarker,13/this.scale,'#ffb19b',1.5/this.scale);}
       for(const gate of sim.gates){this.circle(c,gate.x,gate.y,gate.r,gate.passed?'#a6e2d2':'#e7c787',2/this.scale);if(gate.passed)this.circle(c,gate.x,gate.y,gate.r-5,'#a6e2d277',1/this.scale);}
       if(sim.definition.mode==='escape'){c.setLineDash([4/this.scale,6/this.scale]);this.circle(c,500,320,430,'#e7c78777',1.5/this.scale);c.setLineDash([]);}
-      for(let i=0;i<sim.particles.length;i++){const p=sim.particles[i];if(sim.status==='ready')this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');if(sim.tagged===i)this.circle(c,p.x,p.y,18/this.scale,'#e7c787',1.5/this.scale);if(lab){this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');const dx=500-p.x,dy=320-p.y,r2=dx*dx+dy*dy+196;this.arrow(c,p.x,p.y,dx*sim.star.mu/r2**1.5*2,dy*sim.star.mu/r2**1.5*2,'#e7c787');}}
+      for(let i=0;i<sim.particles.length;i++){const p=sim.particles[i];if(sim.status==='ready')this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');if(sim.definition.mode==='race'&&i===0)this.circle(c,p.x,p.y,18/this.scale,'#e7c787',1.5/this.scale);if(lab){this.arrow(c,p.x,p.y,p.vx*.8,p.vy*.8,'#a6e2d2');const dx=500-p.x,dy=320-p.y,r2=dx*dx+dy*dy+196;this.arrow(c,p.x,p.y,dx*sim.star.mu/r2**1.5*2,dy*sim.star.mu/r2**1.5*2,'#e7c787');}}
       c.restore();
     }
     if(fields && sources.length){
@@ -123,7 +134,7 @@ export class Renderer {
       c.fillStyle='#dfbe7e';c.font=`${Math.max(11,10/this.scale)}px monospace`;c.textAlign='center';this.text(c,`${sim.collected} / ${sim.level.required}`,x,y+4);this.text(c,'RECEIVER',this.portrait?x+80:x,this.portrait?y:y+r+28);
       c.strokeStyle='#7ed6d0';c.beginPath();c.moveTo(55,386);c.lineTo(75,400);c.lineTo(55,414);c.stroke();c.fillStyle='#92abae';this.text(c,'EMITTER',this.portrait?35:75,this.portrait?400:445);
     }
-    if(sim.level.gate){const g=sim.level.gate;c.strokeStyle='#e7c787';c.lineWidth=3;c.beginPath();c.moveTo(g.x,g.y-g.h/2);c.lineTo(g.x,g.y+g.h/2);c.stroke();c.font='11px monospace';c.fillStyle='#e7c787';c.textAlign='center';c.save();c.translate(g.x+24,g.y);c.rotate(-Math.PI/2);c.fillText('ESCAPE VELOCITY',0,0);c.restore();}
+    if(sim.level.gate){const g=sim.level.gate;c.strokeStyle='#e7c787';c.lineWidth=3;c.beginPath();c.moveTo(g.x,g.y-g.h/2);c.lineTo(g.x,g.y+g.h/2);c.stroke();c.font='11px monospace';c.fillStyle='#e7c787';c.textAlign='center';c.save();c.translate(g.x+24,g.y);c.rotate(-Math.PI/2);c.fillText('EXIT',0,0);c.restore();}
     if(prediction && !home && sim.particles.length<16){
       c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.lineWidth=Math.max(1,.8/this.scale);c.setLineDash([3,6]);c.strokeStyle='rgba(224,195,132,.4)';
       for(const p of sim.particles.filter(p=>p.alive)){const pts=sim.predict(p);c.beginPath();c.moveTo(p.x,p.y);for(const [x,y]of pts)c.lineTo(x,y);c.stroke();}c.restore();
@@ -169,7 +180,7 @@ export class Renderer {
       if(source.id===selected&&strengthLabel){c.setLineDash([3,4]);this.circle(c,x,y,31,'#eef5ef',1);c.setLineDash([]);c.font=`${Math.max(10,9/this.scale)}px monospace`;c.textAlign='center';c.fillStyle='#d8e6e2';this.text(c,`${Math.round(source.strength)}%`,this.portrait?x+53:x,this.portrait?y:y+48);}
     }
     if(sim.genesis)this.celestials(c,sim,selected);
-    if(!home){this.holdRings(c,sim);this.burst(c,sim,celebrate,reduced);}
+    if(!home){this.speedTags(c,sim);this.holdRings(c,sim);this.burst(c,sim,celebrate,reduced);}
     if(impulsePreview){
       const p=impulsePreview;c.save();c.strokeStyle=p.near?'#ff9d78':'#a6e2d2';c.lineWidth=Math.max(1.2,1.2/this.scale);c.setLineDash([4/this.scale,5/this.scale]);c.beginPath();c.moveTo(...p.start);for(const q of p.points)c.lineTo(...q);c.stroke();c.setLineDash([]);this.arrow(c,...p.start,p.delta[0]*2,p.delta[1]*2,'#e7c787');c.restore();
     }

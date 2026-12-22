@@ -112,3 +112,7 @@
 .left-handed :is(.dock,.transport-actions){direction:rtl}
 .left-handed :is(.dock,.transport-actions)>*{direction:ltr}
 .daily-title{color:var(--gold);font-weight:normal}
+
+.rule-note{margin:14px 0;padding:11px 13px;border:1px solid #7ed6d044;border-radius:8px;background:#7ed6d00d;font-size:max(13px,var(--text-floor,0px))!important;line-height:1.5!important;text-align:left}
+.rule-note strong{color:var(--cyan)}
+.rule-note ul{margin:6px 0 0;padding:0;list-style:none}

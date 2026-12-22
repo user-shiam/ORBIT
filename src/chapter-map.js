@@ -5,11 +5,11 @@ import {STAR_GOALS,starCount,totals} from './stars.js';
 const STARTS=[
   [0,'First steps','Learn how gravity works'],
   [5,'Flights','Launch and steer a craft'],
-  [11,'Practice puzzles','One tool at a time'],
-  [24,'Challenges','Tighter limits'],
-  [36,'Expert','Fewer tools'],
-  [48,'Master','Tricky paths'],
-  [60,'Legend','The hardest puzzles'],
+  [11,'Practice puzzles','Optional warm-ups'],
+  [24,'Challenges','Optional, tighter limits'],
+  [36,'Expert','Optional, fewer tools'],
+  [48,'Master','Optional, tricky paths'],
+  [60,'Legend','Optional, the hardest'],
   [INTRO_COUNT,'Create','Build your own star system'],
   [INTRO_COUNT+6,'Living worlds','Grow life on your planets']
 ];
