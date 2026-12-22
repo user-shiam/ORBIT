@@ -111,7 +111,7 @@ export class Renderer {
     if(!home && (sim.status==='ready'||hint)) {
       for(const center of sim.level.centers){
         // An empty target glows gold so the tutorial's "gold circle" is easy to find.
-        const empty=!sim.sandbox&&sim.index<5&&!sim.fields.some(f=>Math.hypot(f.x-center.x,f.y-center.y)<=45);
+        const empty=!sim.sandbox&&!sim.fields.some(f=>Math.hypot(f.x-center.x,f.y-center.y)<=45);
         const tr=empty?Math.max(28,20/this.scale):28;
         if(empty){c.fillStyle='rgba(240,201,126,.16)';c.beginPath();c.arc(center.x,center.y,tr,0,Math.PI*2);c.fill();this.circle(c,center.x,center.y,tr+(reduced?9:(8+Math.sin(this.phase*3)*4))/this.scale,'rgba(240,201,126,.45)',2/this.scale);}
         c.setLineDash([3,8]);this.circle(c,center.x,center.y,tr,empty?'rgba(240,201,126,.95)':'rgba(229,199,139,.65)',empty||sim.index===0?2.5:1);c.setLineDash([]);c.strokeStyle='#c8ad77';c.lineWidth=1;c.beginPath();c.moveTo(center.x-5,center.y);c.lineTo(center.x+5,center.y);c.moveTo(center.x,center.y-5);c.lineTo(center.x,center.y+5);c.stroke();}
