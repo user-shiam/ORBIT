@@ -110,7 +110,7 @@ export class Renderer {
       for(const g of sim.guides||[]){
         c.setLineDash(g.dash?[5/this.scale,6/this.scale]:[]);c.strokeStyle=g.color;c.lineWidth=(g.width||1.2)/this.scale;c.beginPath();
         if(g.line){c.moveTo(g.line[0],g.line[1]);c.lineTo(g.line[2],g.line[3]);}else c.arc(g.x,g.y,g.r,g.from??0,g.to??Math.PI*2);
-        c.stroke();c.setLineDash([]);
+        if(g.fill){c.fillStyle=g.fill;c.fill();}c.stroke();c.setLineDash([]);
       }
       for(const gate of sim.gates){this.circle(c,gate.x,gate.y,gate.r,gate.passed?'#a6e2d2':'#e7c787',2/this.scale);if(gate.passed)this.circle(c,gate.x,gate.y,gate.r-5,'#a6e2d277',1/this.scale);}
       if(sim.definition.mode==='escape'){c.setLineDash([4/this.scale,6/this.scale]);this.circle(c,500,320,430,'#e7c78777',1.5/this.scale);c.setLineDash([]);}

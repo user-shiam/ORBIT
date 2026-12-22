@@ -5,6 +5,7 @@ const TAU=Math.PI*2,CX=500,CY=320,DEG=180/Math.PI;
 export const circle=(r,mu=MU)=>Math.sqrt(mu*r*r/(r*r+SOFT*SOFT)**1.5);
 const wrap=a=>((a%TAU)+TAU)%TAU;
 const orbiter=(r,angle,extra={},mu=MU)=>{const v=circle(r,mu);return {x:CX+Math.cos(angle)*r,y:CY+Math.sin(angle)*r,vx:-Math.sin(angle)*v,vy:Math.cos(angle)*v,age:0,alive:true,trail:[],group:0,...extra};};
+const still=(x,y,extra={})=>({x,y,vx:0,vy:0,age:0,alive:true,trail:[],group:0,...extra});
 const distance=p=>Math.hypot(p.x-CX,p.y-CY),speedOf=p=>Math.hypot(p.vx,p.vy);
 const outward=p=>(p.x-CX)*p.vx+(p.y-CY)*p.vy;
 function push(p,amount){const v=speedOf(p);p.vx+=p.vx/v*amount;p.vy+=p.vy/v*amount;}
@@ -20,7 +21,9 @@ export function transferTrip(from,to){
   return {time,turn:wrap(Math.atan2(p.y-CY,p.x-CX))*DEG};
 }
 // Missions whose particles depend on the choice, so the board shows it before the start.
-const PREVIEW=['rhythm','slingshot','ring','weigh','hover','balance','light','signal'];
+const PREVIEW=['rhythm','slingshot','ring','weigh','hover','balance','light','signal','quiet','wheel'];
+// These boards have no star in the middle that pulls.
+const STARLESS=['balance','echo','globe','parallax','transit','wheel','rocket'];
 export const lapTime=(r,mu=MU)=>TAU*r/circle(r,mu);
 export class Mission{
   constructor(index){
@@ -28,7 +31,7 @@ export class Mission{
     this.index=index;this.flight=true;this.level={kind:'mission',centers:[]};this.fields=[];this.gates=[];this.ghost=[];this.value=this.definition.start;this.still=false;this.reset();
   }
   get mode(){return this.definition.mode;}
-  get sources(){return this.mode==='balance'?[]:[this.star];}
+  get sources(){return STARLESS.includes(this.mode)?[]:this.mode==='quiet'?[this.star,this.other]:[this.star];}
   reset(){
     const d=this.definition;
     this.star={x:CX,y:CY,mu:MU,type:'star'};this.time=0;this.status='ready';this.stage=0;this.progress=0;this.outcome=null;this.previousGap=undefined;this.event=null;this.beat=null;this.fuel=d.tank??0;this.meet=null;
@@ -49,6 +52,14 @@ export class Mission{
       const total=d.masses[0]+d.masses[1],w=circle(d.apart,total)/d.apart,star=(x,mu,group)=>({x:CX+x,y:CY,vx:0,vy:x*w,mu,age:0,alive:true,trail:[],group});
       this.particles=[star(-this.value,d.masses[0],1),star(d.apart-this.value,d.masses[1],0)];this.pairTurn=0;this.drift=0;this.pairAngle=0;
     }
+    else if(d.mode==='echo')this.particles=[still(220,CY,{vx:d.speed}),still(220+d.at,CY,{group:1,alive:false})];
+    else if(d.mode==='globe')this.particles=[still(700,CY)];
+    else if(d.mode==='parallax')this.particles=[still(CX-d.side,600),still(CX,600-d.side/Math.tan(d.angle/2/DEG),{group:1,alive:false})];
+    else if(d.mode==='transit')this.particles=[still(CX-250,CY)];
+    else if(d.mode==='quiet'){this.star={x:CX-d.apart/2,y:CY,mu:d.masses[0],type:'star'};this.other={x:CX+d.apart/2,y:CY,mu:d.masses[1],type:'star'};this.particles=[still(this.star.x+this.value,CY)];this.home=this.star.x+this.value;}
+    else if(d.mode==='wheel')this.particles=[still(CX+d.at,CY,{vy:this.value})];
+    else if(d.mode==='boost'){this.particles=[orbiter(d.far,0,{vx:0,vy:transferSpeed(d.far,d.near)})];this.pushedAt=null;}
+    else if(d.mode==='rocket')this.particles=[still(CX,610)];
     else{this.star={x:d.planet.x,y:d.planet.y,vx:this.still?0:d.planet.vx,vy:0,mu:d.planet.mu,type:'star'};this.particles=[{x:d.probe.x,y:CY+this.value,vx:d.probe.vx,vy:0,age:0,alive:true,trail:[],group:0}];}
     this.startSpeed=speedOf(this.particles[0]);this.turns=this.particles.map(()=>0);this.angles=this.particles.map(p=>Math.atan2(p.y-CY,p.x-CX));this.paths=this.particles.map(()=>[]);this.pathClock=0;this.stageTime=0;this.nearest=Infinity;
   }
@@ -75,6 +86,8 @@ export class Mission{
     if(d.mode==='signal')return {rate:circle(d.at)/d.at*DEG,time:d.at/d.speed};
     if(d.mode==='chase')return {share:Math.round(d.lead0/3.6)};
     if(d.mode==='balance')return {parts:Math.round((d.masses[0]+d.masses[1])/d.masses[1])};
+    if(d.mode==='echo')return {time:2*d.at/d.speed};
+    if(d.mode==='boost')return {slow:Math.round(transferSpeed(d.far,d.near)),fast:Math.round(transferSpeed(d.near,d.far))};
     return {};
   }
   // Probe speed once it is as far from the planet as it began. Seen from the planet, that speed never changes; only its direction does.
@@ -226,6 +239,55 @@ export class Mission{
     this.pairTurn+=Math.atan2(Math.sin(angle-this.pairAngle),Math.cos(angle-this.pairAngle));this.pairAngle=angle;this.progress=clamp(Math.abs(this.pairTurn)/TAU,0,.99);
     this.drift=Math.hypot((a.x*a.mu+b.x*b.mu)/total-CX,(a.y*a.mu+b.y*b.mu)/total-CY);
     if(this.drift>150||Math.abs(this.pairTurn)>=TAU){const off=this.value-d.apart*b.mu/total;this.finish(Math.abs(off)<=d.tolerance,{kind:'pin',off,drift:this.drift});}
+  }
+  echo(){
+    const d=this.definition,[p,rock]=this.particles;this.progress=clamp(this.time*d.speed/(2*d.at),0,.99);
+    if(p.vx>0&&p.x>=rock.x){p.x=2*rock.x-p.x;p.vx=-d.speed;rock.alive=true;this.event='push';}
+    if(p.vx<0&&p.x<=220)this.finish(Math.abs(this.value-d.at)<=d.tolerance,{kind:'echo',at:d.at});
+  }
+  // The real way round, in thousands of km, from the angle between the two cities.
+  get girth(){const d=this.definition;return 360/d.angle*d.walk/1000;}
+  // Walk the chosen length and see whether it ends where it began.
+  globe(){
+    const p=this.particles[0],walked=Math.min(this.value,this.time*this.girth/6),a=walked/this.girth*TAU;this.walked=walked;this.progress=clamp(walked/this.value,0,.99);
+    p.x=CX+Math.cos(a)*200;p.y=CY-Math.sin(a)*200;
+    if(walked>=this.value)this.finish(Math.abs(this.value-this.girth)<=this.definition.tolerance,{kind:'globe',over:this.value-this.girth});
+  }
+  // Half a lap round the Sun moves the viewer from one side to the other.
+  parallax(){
+    const d=this.definition,[p,star]=this.particles,a=Math.PI*Math.min(1,this.time/4);this.progress=clamp(this.time/4,0,.99);
+    p.x=CX-Math.cos(a)*d.side;p.y=600+Math.sin(a)*d.side*.35;
+    if(this.time>=4){star.alive=true;this.finish(Math.abs(this.value-(600-star.y))<=d.tolerance,{kind:'parallax',at:600-star.y});}
+  }
+  // Part of the star's light that the planet hides now, and at its most.
+  get dip(){return (this.value/this.definition.star)**2*100;}
+  get hidden(){const d=this.definition;return this.dip*clamp((d.star+this.value-Math.abs(this.particles[0].x-CX))/(2*Math.min(this.value,d.star)),0,1);}
+  transit(){const d=this.definition,p=this.particles[0];p.x=CX-250+this.time*100;this.progress=clamp(this.time/5,0,.99);if(this.time>=5)this.finish(Math.abs(this.dip-d.dip)<=d.tolerance,{kind:'dip',dip:this.dip});}
+  quiet(){
+    const d=this.definition,moved=this.particles[0].x-this.home;this.progress=clamp(this.time/d.hold,0,.99);
+    if(Math.abs(moved)>d.drift)this.finish(false,{kind:'quiet',moved,time:this.time});else if(this.time>=d.hold)this.finish(true,{kind:'quiet',moved,time:this.time});
+  }
+  // How strong the floor's push feels, as a share of the push at home.
+  get weight(){const d=this.definition;return this.value**2/d.at/d.need*100;}
+  wheel(){
+    const d=this.definition,p=this.particles[0],a=this.value/d.at*this.time;this.progress=clamp(this.time/4,0,.99);
+    p.x=CX+Math.cos(a)*d.at;p.y=CY+Math.sin(a)*d.at;p.vx=-Math.sin(a)*this.value;p.vy=Math.cos(a)*this.value;
+    if(this.time>=4)this.finish(Math.abs(this.weight-100)<=d.tolerance,{kind:'wheel',percent:this.weight});
+  }
+  // One push along the path. It is worth more where the craft is faster.
+  boost(){
+    const d=this.definition,p=this.particles[0],r=distance(p),turned=Math.abs(this.turns[0])*DEG;
+    if(this.pushedAt===null){this.progress=.5*clamp(turned/Math.max(1,this.value),0,1);if(turned<this.value)return;this.pushedAt=speedOf(p);push(p,d.push);this.stageTime=0;this.event='push';return;}
+    const rising=outward(p)>0,spare=speedOf(p)**2/2-MU/Math.sqrt(r*r+SOFT*SOFT);this.progress=.5+.49*clamp((r-d.near)/(d.edge-d.near),0,1);
+    if(r>=d.edge||(this.stageTime>.3&&this.rising&&!rising))this.finish(r>=d.edge&&spare>=0,{kind:'boost',speed:this.pushedAt});
+    this.rising=rising;
+  }
+  get fuelLeft(){return Math.max(0,this.value-this.time*(this.status==='ready'?0:this.definition.burn));}
+  // The rocket gets lighter as it burns, so the same thrust speeds it up more and more.
+  rocket(){
+    const d=this.definition,p=this.particles[0],full=d.dry+this.value,now=d.dry+this.fuelLeft,v=d.exhaust*Math.log(full/now),t=(full-now)/d.burn;
+    p.vx=0;p.vy=-v;p.x=CX;p.y=610-(d.exhaust*t-now/d.burn*v);this.progress=clamp(1-this.fuelLeft/this.value,0,.99);
+    if(this.fuelLeft<=0)this.finish(Math.abs(v-d.goal)<=d.tolerance,{kind:'rocket',speed:v});
   }
   slingshot(){
     const d=this.definition,p=this.particles[0],r=Math.hypot(p.x-this.star.x,p.y-this.star.y);this.nearest=Math.min(this.nearest,r);
